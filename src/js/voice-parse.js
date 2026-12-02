@@ -8,6 +8,90 @@ import { normalizeDiameter } from './jas.js';
 
 const KANJI_DIGITS = { 〇: 0, 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 
+/*
+ * ひらがな・カタカナの「読み」を数にする（「にじゅうよん」「ふたじゅうし」「にーよん」「いちはち」「にまる」）。
+ * ブラウザの音声認識は、ふつう「24」と数字で返すが、端末の中だけで動く認識エンジンや、
+ * 数字専用のモデルは、読みのままの文字で返すことがある。そのときのための「言い方の辞書」。
+ * 訛り・言い方の揺れ（なな／しち／ひち、よん／し／よ、きゅう／く、ふた／に）を、同じ数として受ける。
+ */
+const DIGIT_WORDS = [
+  ['ぜろ', 0], ['れい', 0], ['まる', 0],
+  ['いち', 1],
+  ['に', 2], ['ふた', 2],
+  ['さん', 3],
+  ['よん', 4], ['し', 4], ['よ', 4],
+  ['ご', 5],
+  ['ろく', 6],
+  ['なな', 7], ['しち', 7], ['ひち', 7],
+  ['はち', 8],
+  ['きゅう', 9], ['きゅ', 9], ['く', 9],
+];
+const TEN_WORDS = ['じゅう', 'じゅ'];
+
+/** カタカナ→ひらがな。伸ばす音「ー」は取る（「にー」→「に」） */
+function toHiragana(str) {
+  return str.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/ー/g, '');
+}
+
+function digitsAt(str, i, allowZero) {
+  const out = [];
+  for (const [w, v] of DIGIT_WORDS) {
+    if (!allowZero && v === 0) continue;
+    if (str.startsWith(w, i)) out.push({ end: i + w.length, value: v });
+  }
+  return out;
+}
+
+function tenAt(str, i) {
+  for (const w of TEN_WORDS) if (str.startsWith(w, i)) return i + w.length;
+  return -1;
+}
+
+/** i から始まる「数」の読み方の候補（長いものから） */
+function numberCandidates(str, i) {
+  const c = [];
+  for (const d of digitsAt(str, i, false)) {                      // 「にじゅう」「にじゅうよん」
+    const t = tenAt(str, d.end);
+    if (t < 0) continue;
+    for (const u of digitsAt(str, t, false)) c.push({ end: u.end, value: d.value * 10 + u.value });
+    c.push({ end: t, value: d.value * 10 });
+  }
+  const t0 = tenAt(str, i);                                       // 「じゅう」「じゅうはち」
+  if (t0 > 0) {
+    for (const u of digitsAt(str, t0, false)) c.push({ end: u.end, value: 10 + u.value });
+    c.push({ end: t0, value: 10 });
+  }
+  for (const a of digitsAt(str, i, false)) {                      // 「にーよん」「いちはち」「にまる」（数字を2つ並べる言い方）
+    for (const b of digitsAt(str, a.end, true)) c.push({ end: b.end, value: a.value * 10 + b.value });
+  }
+  for (const a of digitsAt(str, i, true)) c.push({ end: a.end, value: a.value });   // 1桁
+  return c.sort((x, y) => y.end - x.end);
+}
+
+/**
+ * ひらがな・カタカナだけの文字列を、数の並びにする。全部を読めたときだけ返す（読めない文字が混ざれば null）。
+ * 区切りなしでくっついた「じゅうはちにじゅうに」も、長く読める順に分ける（→ 18, 22）。
+ * @param {string} run
+ * @returns {number[]|null}
+ */
+export function parseKanaNumbers(run) {
+  const str = toHiragana(String(run || ''));
+  if (!str) return null;
+  const memo = new Map();
+  const go = (i) => {
+    if (i === str.length) return [];
+    if (memo.has(i)) return memo.get(i);
+    let result = null;
+    for (const cand of numberCandidates(str, i)) {
+      const rest = go(cand.end);
+      if (rest) { result = [cand.value, ...rest]; break; }
+    }
+    memo.set(i, result);
+    return result;
+  };
+  return go(0);
+}
+
 /** 1回の読み上げで受け付ける最大の数。これを超えるときは雑音とみなし、超えた分は取り込まない */
 export const MAX_PER_UTTERANCE = 20;
 
@@ -37,6 +121,8 @@ export function parseDiameters(text) {
   let s = String(text).trim();
   s = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));   // 全角数字→半角
   s = s.replace(/(センチ|せんち|cm|ｃｍ|の|本|ほん|ミリ)/gi, '');                       // 単位・助詞などのノイズ
+  // ひらがな・カタカナの読み（「にじゅうよん」など）を、数字にしてから取り出す。読めない文字は、雑音として捨てる
+  s = s.replace(/[ぁ-んァ-ヶー]+/g, (run) => { const nums = parseKanaNumbers(run); return nums ? ` ${nums.join(' ')} ` : ' '; });
   const out = [];
   for (const m of s.matchAll(/\d+|[〇零一二三四五六七八九十]+/g)) {
     const token = m[0];

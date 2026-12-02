@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>音声のテスト（診断ページ）</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --text:#14210f; --weak:#52604d; --border:#c3cdbd;
+    --brand:#1f6b2d; --brand-ink:#ffffff; --danger:#c62828; --warn-bg:#fff3cd; --ok-bg:#e3f4e6;
+    --font: "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.7; font-size:16px;}
+  main{max-width:640px; margin:0 auto; padding:16px;}
+  h1{font-size:1.25rem; margin:8px 0 4px;}
+  h2{font-size:1.05rem; margin:28px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--border); color:var(--brand);}
+  p{margin:6px 0;}
+  .note{font-size:.85rem; color:var(--weak);}
+  button{
+    display:block; width:100%; min-height:56px; margin:10px 0; padding:10px 14px; font:inherit; font-weight:700; font-size:1rem;
+    border:0; border-radius:12px; background:var(--brand); color:var(--brand-ink);
+  }
+  button.sub{background:#dfe4db; color:#1b2417;}
+  button:disabled{opacity:.45;}
+  .box{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin:10px 0; white-space:pre-wrap; word-break:break-all; min-height:3.2em;}
+  .ok{background:var(--ok-bg);} .warn{background:var(--warn-bg);}
+  textarea{width:100%; min-height:140px; font:inherit; font-size:.85rem; border:1px solid var(--border); border-radius:10px; padding:8px;}
+  label{display:block; font-size:.9rem; margin-top:8px;}
+  input[type=range]{width:100%;}
+</style>
+</head>
+<body>
+<main>
+  <h1>音声のテスト（診断ページ）</h1>
+  <p class="note">LOG-RA の音声入力を、圏外でも使えるようにするための、確認用のページです。アプリには、まだ組み込んでいません。結果は、最後の「結果をコピー」で、Claude に貼ってください。<b>運転中は、使わないでください。</b></p>
+
+  <h2>1．この端末で、端末の中だけの音声認識が使えるか</h2>
+  <button id="btn-check">① 調べる</button>
+  <div class="box" id="out-check">（まだ調べていません）</div>
+  <button id="btn-install" class="sub" hidden>② 日本語のデータを入れる（約60MB。Wi-Fi がおすすめ）</button>
+  <div class="box" id="out-install" hidden></div>
+
+  <h2>2．声を聞き取ってみる</h2>
+  <p class="note">「にじゅうよん」「じゅうはち、にじゅうに」など、いつもの言い方で、ゆっくり言ってください。</p>
+  <button id="btn-local">③ 端末の中だけで聞き取る（機内モードでも試す）</button>
+  <button id="btn-online" class="sub">④ 通常の方法で聞き取る（通信が必要）</button>
+  <div class="box" id="out-listen">（まだ聞き取っていません）</div>
+  <p class="note">下に、聞き取った言葉と、LOG-RA が「径級」として受け取る数を、並べて出します。</p>
+
+  <h2>3．声で読み上げ（復唱）</h2>
+  <button id="btn-speak-one">⑤ 「24」を読み上げる</button>
+  <button id="btn-speak-many" class="sub">⑥ 「18、22、22、24」を続けて読み上げる</button>
+  <button id="btn-speak-total" class="sub">⑦ 「合計23本、3.664立方メートル」を読み上げる</button>
+  <label>読む速さ：<span id="rate-val">1.1</span><input type="range" id="rate" min="0.7" max="1.6" step="0.1" value="1.1"></label>
+  <div class="box" id="out-speak">（まだ読み上げていません）</div>
+
+  <h2>4．結果をコピー</h2>
+  <button id="btn-report">⑧ 結果をまとめる（コピーして Claude に貼る）</button>
+  <textarea id="report" readonly placeholder="ここに結果が出ます"></textarea>
+</main>
+
+<script type="module">
+  import { parseDiameters } from '/src/js/voice-parse.js';
+  import { readNumberJa, readNumbersJa, speak, isSpeechSupported, pickJapaneseVoice } from '/src/js/speak.js';
+
+  const $ = (id) => document.getElementById(id);
+  const log = { startedAt: new Date().toISOString(), ua: navigator.userAgent, online: navigator.onLine, check: null, install: null, listen: [], speak: [] };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // ---- 1．使えるかの確認 ----
+  async function check() {
+    const lines = [];
+    lines.push('音声認識の部品：' + (SR ? 'あり' : 'なし（この端末のブラウザでは、音声認識を使えません）'));
+    let status = 'unsupported';
+    if (SR && typeof SR.available === 'function') {
+      try { status = await SR.available({ langs: ['ja-JP'], processLocally: true }); }
+      catch (e) { status = 'error: ' + (e && e.message || e); }
+    } else if (SR) {
+      status = 'この端末のブラウザには、「端末の中だけで聞き取る」の確認機能がありません';
+    }
+    lines.push('端末の中だけ（日本語）：' + status);
+    const hint = {
+      available: '→ 使えます。③を押して試してください。',
+      downloadable: '→ 日本語のデータを入れれば使えます。②を押してください。',
+      downloading: '→ 日本語のデータを、いま入れています。少し待って、もう一度①を押してください。',
+      unavailable: '→ この端末・ブラウザでは、使えません。',
+    }[status];
+    if (hint) lines.push(hint);
+    log.check = { hasSR: !!SR, status };
+    $('out-check').textContent = lines.join('\n');
+    $('out-check').className = 'box ' + (status === 'available' ? 'ok' : 'warn');
+    $('btn-install').hidden = status !== 'downloadable';
+  }
+  $('btn-check').addEventListener('click', check);
+
+  $('btn-install').addEventListener('click', async () => {
+    $('out-install').hidden = false;
+    $('out-install').textContent = '入れています…（少し時間がかかります）';
+    try {
+      const ok = await SR.install({ langs: ['ja-JP'], processLocally: true });
+      log.install = { ok };
+      $('out-install').textContent = ok ? '入れました。もう一度、①を押して、確認してください。' : '入れられませんでした。';
+    } catch (e) {
+      log.install = { error: String(e && e.message || e) };
+      $('out-install').textContent = 'エラー：' + (e && e.message || e);
+    }
+  });
+
+  // ---- 2．聞き取り ----
+  function listen(local) {
+    if (!SR) { $('out-listen').textContent = 'この端末では、音声認識を使えません。'; return; }
+    const rec = new SR();
+    rec.lang = 'ja-JP';
+    rec.interimResults = false;
+    rec.continuous = false;
+    rec.maxAlternatives = 3;
+    if (local) rec.processLocally = true;
+    const label = local ? '端末の中だけ' : '通常（通信あり）';
+    $('out-listen').textContent = `［${label}］聞いています…話してください`;
+    rec.onresult = (ev) => {
+      const alts = [];
+      for (const r of ev.results) for (let i = 0; i < r.length; i++) alts.push(r[i].transcript);
+      const lines = alts.map((t, i) => `候補${i + 1}：「${t}」 → 径級：${JSON.stringify(parseDiameters(t))}`);
+      $('out-listen').textContent = `［${label}］\n` + lines.join('\n');
+      log.listen.push({ mode: label, alts, parsed: alts.map((t) => parseDiameters(t)), at: new Date().toISOString() });
+    };
+    rec.onerror = (ev) => {
+      $('out-listen').textContent = `［${label}］エラー：${ev.error}\n（language-not-supported は、日本語のデータが入っていない、という意味です）`;
+      log.listen.push({ mode: label, error: ev.error, at: new Date().toISOString() });
+    };
+    rec.onnomatch = () => { $('out-listen').textContent = `［${label}］聞き取れませんでした。もう一度。`; };
+    try { rec.start(); } catch (e) { $('out-listen').textContent = 'エラー：' + (e && e.message || e); }
+  }
+  $('btn-local').addEventListener('click', () => listen(true));
+  $('btn-online').addEventListener('click', () => listen(false));
+
+  // ---- 3．読み上げ ----
+  $('rate').addEventListener('input', () => { $('rate-val').textContent = $('rate').value; });
+  async function say(text, shown) {
+    if (!isSpeechSupported()) { $('out-speak').textContent = 'この端末では、読み上げを使えません。'; return; }
+    const voices = speechSynthesis.getVoices();
+    const v = pickJapaneseVoice(voices);
+    $('out-speak').textContent = `読み上げ：「${shown}」\n声：${v ? `${v.name}（${v.localService ? '端末の中の声（圏外でも使える）' : '通信が必要な声'}）` : '日本語の声が見つかりません'}\n日本語の声の数：${voices.filter((x) => /^ja/i.test(x.lang)).length}`;
+    log.speak.push({ text: shown, voice: v ? { name: v.name, local: v.localService } : null, at: new Date().toISOString() });
+    await speak(text, { rate: Number($('rate').value), voice: v });
+  }
+  $('btn-speak-one').addEventListener('click', () => say(readNumberJa(24), '24 → ' + readNumberJa(24)));
+  $('btn-speak-many').addEventListener('click', () => say(readNumbersJa([18, 22, 22, 24]), '18、22、22、24 → ' + readNumbersJa([18, 22, 22, 24])));
+  $('btn-speak-total').addEventListener('click', () => say('合計、二十三本。三点六六四、立方メートル。', '合計23本、3.664立方メートル'));
+  if (isSpeechSupported()) speechSynthesis.getVoices();   // 声の一覧の読み込みを始める
+
+  // ---- 4．結果のまとめ ----
+  $('btn-report').addEventListener('click', async () => {
+    const text = JSON.stringify(log, null, 1);
+    $('report').value = text;
+    try { await navigator.clipboard.writeText(text); } catch { $('report').select(); }
+  });
+</script>
+</body>
+</html>
