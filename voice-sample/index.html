@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>声のサンプルを提供する</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --text:#14210f; --weak:#52604d; --border:#c3cdbd;
+    --brand:#1f6b2d; --brand-ink:#ffffff; --danger:#c62828; --rec:#d9402a; --warn-bg:#fff3cd; --ok-bg:#e3f4e6;
+    --font: "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.7; font-size:16px;}
+  main{max-width:640px; margin:0 auto; padding:16px;}
+  h1{font-size:1.25rem; margin:8px 0 4px;}
+  h2{font-size:1.05rem; margin:20px 0 8px; color:var(--brand);}
+  p{margin:6px 0;}
+  .note{font-size:.85rem; color:var(--weak);}
+  button, select{font:inherit;}
+  button{
+    display:block; width:100%; min-height:60px; margin:10px 0; padding:10px 14px; font-weight:700; font-size:1.05rem;
+    border:0; border-radius:12px; background:var(--brand); color:var(--brand-ink);
+  }
+  button.sub{background:#dfe4db; color:#1b2417;}
+  button.rec{background:var(--rec);}
+  button.link{background:none; color:var(--danger); min-height:44px; font-size:.9rem; text-decoration:underline;}
+  button:disabled{opacity:.4;}
+  .box{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 16px;}
+  .box ul{margin:6px 0; padding-left:1.2em;}
+  .box li{margin:8px 0;}
+  label.check{display:flex; gap:10px; align-items:flex-start; margin:14px 0; font-weight:700;}
+  label.check input{width:26px; height:26px; flex:none; margin-top:2px;}
+  select{width:100%; min-height:48px; padding:6px 8px; border:1px solid var(--border); border-radius:10px; background:#fff;}
+  .lang{display:flex; gap:8px; align-items:center; justify-content:flex-end;}
+  .lang select{width:auto;}
+  .bigtext{font-size:clamp(2.2rem, 12vw, 4.6rem); font-weight:800; text-align:center; letter-spacing:.04em; margin:18px 0 8px; line-height:1.25; word-break:keep-all;}
+  .bigtext.seq{font-size:clamp(1.8rem, 9.5vw, 3.4rem);}
+  .progress{text-align:center; color:var(--weak); font-size:.95rem;}
+  .status{text-align:center; min-height:1.8em; font-weight:700;}
+  .status.is-rec{color:var(--rec);}
+  .status.is-ok{color:var(--brand);}
+  .err{background:var(--warn-bg); border:1px solid #e6c85a; border-radius:12px; padding:10px 14px; margin:10px 0;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<main>
+  <div class="lang"><label for="lang" id="t-language">言語</label>
+    <select id="lang">
+      <option value="ja">日本語</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="tl">Tagalog</option>
+      <option value="th">ไทย</option>
+      <option value="ms">Bahasa Melayu</option>
+    </select>
+  </div>
+  <h1 id="t-title">声のサンプルを提供する（任意）</h1>
+  <div class="err" id="err" hidden></div>
+
+  <!-- 1. 説明と同意 -->
+  <section id="sec-consent">
+    <p id="t-intro"></p>
+    <div class="box">
+      <h2 id="t-consentHead" style="margin-top:4px"></h2>
+      <ul>
+        <li id="t-c1"></li><li id="t-c2"></li><li id="t-c3"></li><li id="t-c4"></li><li id="t-c5"></li>
+      </ul>
+    </div>
+    <label class="check"><input type="checkbox" id="agree"><span id="t-agree"></span></label>
+    <h2 id="t-region"></h2>
+    <select id="region">
+      <option value="" id="t-regionNone"></option>
+      <option value="北海道">北海道 / Hokkaido</option>
+      <option value="東北">東北 / Tohoku</option>
+      <option value="関東">関東 / Kanto</option>
+      <option value="中部">中部 / Chubu</option>
+      <option value="近畿">近畿 / Kinki</option>
+      <option value="中国">中国 / Chugoku</option>
+      <option value="四国">四国 / Shikoku</option>
+      <option value="九州・沖縄">九州・沖縄 / Kyushu, Okinawa</option>
+      <option value="海外">海外 / Overseas</option>
+    </select>
+    <p class="note" id="t-agreeFirst"></p>
+    <p class="note" id="t-resume" hidden></p>
+    <button type="button" id="btn-start" disabled></button>
+  </section>
+
+  <!-- 2. 録音 -->
+  <section id="sec-record" hidden>
+    <p class="progress" id="progress"></p>
+    <p class="progress" id="t-instruction"></p>
+    <div class="bigtext" id="prompt"></div>
+    <p class="status" id="status"></p>
+    <button type="button" id="btn-rec" class="rec"></button>
+    <button type="button" id="btn-next" class="sub"></button>
+    <button type="button" id="btn-export-now" class="sub"></button>
+    <button type="button" id="btn-delete" class="link"></button>
+  </section>
+
+  <!-- 3. 終わり -->
+  <section id="sec-done" hidden>
+    <p id="t-done" class="status is-ok"></p>
+    <button type="button" id="btn-export"></button>
+    <button type="button" id="btn-delete2" class="link"></button>
+  </section>
+</main>
+<script type="module" src="/src/js/voice-sample.js"></script>
+</body>
+</html>

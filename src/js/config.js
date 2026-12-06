@@ -6,7 +6,10 @@ export const CONFIG = {
   appName: 'LOG-RA',
 
   /** Service Worker のキャッシュ世代。アプリを更新したら必ず上げる */
-  cacheVersion: 'terra-kennsyuu-v36',
+  cacheVersion: 'terra-kennsyuu-v37',
+
+  /** お問い合わせ・要望の宛先（法務ページにも載っている公開の窓口） */
+  supportEmail: 'support@terra-tx-jp.com',
 
   /** 見た目・操作感の調整値 */
   ui: {
@@ -22,6 +25,13 @@ export const CONFIG = {
      */
     lotsDefault: false,
   },
+
+  /**
+   * 声のサンプルの提供ページ（/voice-sample/）への入り口を、メニューに出すか。
+   * ページ自体は、URL を知っていれば開ける（検索には出ない）。協力を広く募るときに true にする。
+   * その前に、同意文（locales/voice-sample.js）を各言語のネイティブに確認してもらい、プライバシーポリシーの専門家確認も済ませること。
+   */
+  voiceSample: { menuLink: false },
 
   /**
    * 音声データを収集するか（将来のオフライン音声認識モデル訓練用）。

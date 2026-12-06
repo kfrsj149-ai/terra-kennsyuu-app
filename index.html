@@ -309,6 +309,10 @@
         </label>
         <p class="note" data-i18n="menu.speakBackHint"></p>
       </div>
+      <!-- 声のサンプルの提供（任意）。config.js の voiceSample.menuLink を true にすると出る -->
+      <a class="btn btn-sm" id="voice-sample-link" href="./voice-sample/" target="_blank" rel="noopener" hidden
+         style="display:block; text-align:center; line-height:48px; text-decoration:none"
+         data-i18n="menu.voiceSample">声のサンプルを提供する（任意）</a>
       <!-- 音声データを実際に収集するようになるまでは、同意を求めない（config.jsで制御） -->
       <div id="voice-consent-section" hidden>
         <label class="switch">
@@ -317,6 +321,15 @@
         </label>
         <p class="note" data-i18n="menu.voiceConsentHint"></p>
       </div>
+    </div>
+
+    <div class="menu-section" id="feedback-section">
+      <h3 data-i18n="feedback.title">ご意見・ご要望</h3>
+      <p class="note" data-i18n="feedback.hint"></p>
+      <a class="btn btn-sm" id="feedback-link" href="#"
+         style="display:block; text-align:center; line-height:48px; text-decoration:none"
+         data-i18n="feedback.send">要望をメールで送る</a>
+      <p class="note"><span data-i18n="feedback.noMail"></span><br>support@terra-tx-jp.com</p>
     </div>
 
     <div class="menu-section">

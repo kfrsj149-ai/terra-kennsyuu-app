@@ -15,6 +15,7 @@ import { feedbackAdd, feedbackUndo, feedbackError, beep, vibrate, requestWakeLoc
 import { recentValues, recentTicketValues, recentFirst, lengthChoices, speciesChoices } from './quick.js';
 import { VoiceInput, isVoiceSupported, isVoiceAvailable } from './voice.js';
 import { readNumbersJa, speak, isSpeechSupported } from './speak.js';
+import { buildMailto } from './mailto.js';
 import * as subscription from './subscription.js';
 import * as backup from './backup.js';
 import * as updater from './updater.js';
@@ -166,8 +167,25 @@ async function applySettings() {
   $('#speak-back-row').hidden = !(isSpeechSupported() && state.settings.locale === 'ja');
   $('#office-enabled').checked = state.settings.office;
   $('#office-sync-now').hidden = !state.settings.office;
+  $('#voice-sample-link').hidden = !CONFIG.voiceSample?.menuLink;
+  renderFeedbackLink();
   renderSetupStatics();
   if (state.draft) renderMeasure();
+}
+
+/** 「要望をメールで送る」のリンク。件名・本文のひな形と、原因を調べるための情報（版・言語・端末の種類。個人の情報は入れない）を入れる */
+function renderFeedbackLink() {
+  const info = [
+    `${t('feedback.bodyInfo')}`,
+    `version: ${CONFIG.cacheVersion}`,
+    `language: ${state.settings.locale}`,
+    `device: ${navigator.userAgent}`,
+  ].join('\n');
+  $('#feedback-link').href = buildMailto({
+    to: CONFIG.supportEmail,
+    subject: '【LOG-RA】ご意見・ご要望 / Feedback',
+    body: `${t('feedback.bodyIntro')}\n\n\n\n-----\n${info}\n`,
+  });
 }
 
 async function saveSettings(patch) {
