@@ -45,7 +45,7 @@ async function toCacheable(response) {
     headers: response.headers,
   });
 }
-const VERSION = 'terra-kennsyuu-v35';
+const VERSION = 'terra-kennsyuu-v36';
 const CACHE = `${VERSION}`;
 
 const SHELL = [

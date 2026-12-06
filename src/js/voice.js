@@ -32,6 +32,18 @@ export class VoiceInput {
     this.recognition = null;
     this.listening = false;
     this.wantListening = false;
+    /** この時刻より前に届いた聞き取り結果は捨てる（アプリ自身の読み上げの声を、聞き取ってしまわないため） */
+    this.ignoreUntil = 0;
+  }
+
+  /** アプリが声を出している間、聞き取り結果を受け取らない（読み上げが終わるまで） */
+  holdOff() {
+    this.ignoreUntil = Infinity;
+  }
+
+  /** 読み上げが終わったら呼ぶ。余韻（認識の遅れ）の分だけ、さらに少し待ってから受け取りを再開する */
+  release(tailMs = 1200) {
+    this.ignoreUntil = Date.now() + tailMs;
   }
 
   start() {
@@ -46,6 +58,7 @@ export class VoiceInput {
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const result = ev.results[i];
         if (!result.isFinal) continue;
+        if (Date.now() < this.ignoreUntil) continue;
         const transcripts = [];
         for (let a = 0; a < result.length; a++) transcripts.push(result[a].transcript);
         const best = bestReading(transcripts, this.opts.getAllowed());

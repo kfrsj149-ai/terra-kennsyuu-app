@@ -301,6 +301,14 @@
     <div class="menu-section">
       <h3 data-i18n="measure.voice">音声入力</h3>
       <p class="note" data-i18n="menu.voiceNotice"></p>
+      <!-- 声での復唱（日本語のときだけ。初期はオフ） -->
+      <div id="speak-back-row" hidden>
+        <label class="switch">
+          <input type="checkbox" id="speak-back">
+          <span data-i18n="menu.speakBack">声で読み上げる（試験中）</span>
+        </label>
+        <p class="note" data-i18n="menu.speakBackHint"></p>
+      </div>
       <!-- 音声データを実際に収集するようになるまでは、同意を求めない（config.jsで制御） -->
       <div id="voice-consent-section" hidden>
         <label class="switch">

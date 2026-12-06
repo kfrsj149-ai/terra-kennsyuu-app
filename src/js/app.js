@@ -14,6 +14,7 @@ import { newLot, normalizeTicket, indexOfSameLot, lotLabel, activeCount, clampRa
 import { feedbackAdd, feedbackUndo, feedbackError, beep, vibrate, requestWakeLock, releaseWakeLock, initWakeLockAutoRenew, initPressFeedback, withBusy } from './feedback.js';
 import { recentValues, recentTicketValues, recentFirst, lengthChoices, speciesChoices } from './quick.js';
 import { VoiceInput, isVoiceSupported, isVoiceAvailable } from './voice.js';
+import { readNumbersJa, speak, isSpeechSupported } from './speak.js';
 import * as subscription from './subscription.js';
 import * as backup from './backup.js';
 import * as updater from './updater.js';
@@ -139,6 +140,7 @@ async function loadSettings() {
     side: saved?.side ?? 'left',
     size: saved?.size ?? 'm',          // 文字とボタンの大きさ（m / l / xl）
     voiceConsent: saved?.voiceConsent ?? false,
+    speakBack: saved?.speakBack ?? false,                // 音声で入れた径級を声で言い返す（初期はオフ・日本語のみ）
     lots: saved?.lots ?? CONFIG.features.lotsDefault,   // 1台に複数の材を積む機能
     office: saved?.office ?? false,                      // 事務所とデータを共有する（初期はオフ）
     officeConsent: saved?.officeConsent ?? null,         // 同意した同意文の版（運営者による閲覧・匿名化しての利用）
@@ -160,6 +162,8 @@ async function applySettings() {
   $('#voice-consent-section').hidden = !CONFIG.voiceDataCollection;
   $('#voice-consent').checked = state.settings.voiceConsent;
   $('#lots-enabled').checked = state.settings.lots;
+  $('#speak-back').checked = state.settings.speakBack;
+  $('#speak-back-row').hidden = !(isSpeechSupported() && state.settings.locale === 'ja');
   $('#office-enabled').checked = state.settings.office;
   $('#office-sync-now').hidden = !state.settings.office;
   renderSetupStatics();
@@ -1108,6 +1112,13 @@ function setupVoice() {
     // 「18、22、22、24」のように続けて読み上げた分を、順番に全部入れる（音と振動が重ならないよう少しずつずらす）
     onBatch: ({ hits, misses }) => {
       hits.forEach((d, i) => setTimeout(() => addOne(d, 'voice'), i * VOICE_STAGGER_MS));
+      // 声での復唱（オンのときだけ）。読み上げの間は、マイクの聞き取りを止めて、自分の声を拾わないようにする
+      if (state.settings.speakBack && state.settings.locale === 'ja' && isSpeechSupported()) {
+        setTimeout(async () => {
+          state.voice?.holdOff();
+          try { await speak(readNumbersJa(hits)); } finally { state.voice?.release(); }
+        }, hits.length * VOICE_STAGGER_MS);
+      }
       if (hits.length > 1 || misses.length > 0) {
         const list = hits.join('・');
         toast(misses.length
@@ -1789,6 +1800,7 @@ function wireEvents() {
     b.addEventListener('click', () => saveSettings({ side: b.dataset.side }));
   });
   $('#voice-consent').addEventListener('change', (e) => saveSettings({ voiceConsent: e.target.checked }));
+  $('#speak-back').addEventListener('change', (e) => saveSettings({ speakBack: e.target.checked }));
   $('#lots-enabled').addEventListener('change', (e) => saveSettings({ lots: e.target.checked }));
   $('#office-enabled').addEventListener('change', async (e) => {
     if (e.target.checked && state.settings.officeConsent !== CONSENT_VERSION) {
