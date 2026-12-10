@@ -120,6 +120,7 @@ function explain(e) {
   const field = FIELD_NAMES[e.info?.field] ?? e.info?.field ?? '入力';
   switch (e.code) {
     case 'offline': return '通信できません。電波のある場所でやり直してください。';
+    case 'portal_unavailable': return '支払い・解約の画面を開けませんでした。少し待ってからやり直してください。続くときは、ご意見・ご要望の窓口へお知らせください。';
     case 'not_configured': return 'データの保存先がまだ設定されていません。設定手順書の「保存先を足す」を行ってください。';
     case 'office_not_set_up': return 'この契約では、事務所の初期設定がまだ行われていません。「はじめて使う」から設定してください。';
     case 'already_setup': return 'この契約は、すでに事務所の初期設定が済んでいます。事務所コードでログインしてください。';
@@ -1090,6 +1091,20 @@ function renderSettings() {
   setView('settings', 
     h('h2', {}, '設定'),
     h('div', { class: 'stack' },
+      h('div', { class: 'card stack' },
+        h('h3', { style: 'margin-top:0' }, '支払い・解約'),
+        h('p', { class: 'hint' }, '支払い方法（カード）の変更、領収書・請求書の取り出し、解約は、決済会社（Stripe）の画面で行います。解約しても、払った期間の終わりまでは使えます。終わったら、この画面に戻るボタンがあります。'),
+        (() => {
+          const btn = h('button', { type: 'button', class: 'btn' }, '支払い・解約の画面を開く');
+          btn.addEventListener('click', () => guard(async () => {
+            btn.disabled = true; btn.textContent = '開いています…';
+            try {
+              const r = await api('office.portal', { returnUrl: `${location.origin}/office/` });
+              location.href = r.url;     // 新しいタブではなく同じ画面で開く（あとから開くタブは、ブラウザに止められることがあるため）
+            } finally { btn.disabled = false; btn.textContent = '支払い・解約の画面を開く'; }
+          }));
+          return h('div', {}, btn);
+        })()),
       h('div', { class: 'card stack' },
         h('h3', { style: 'margin-top:0' }, 'スマホでこの画面を開く'),
         h('p', { class: 'hint' }, 'ログイン用のリンクを作ります。LINEなどで自分のスマホに送って開くと、そのスマホでも使えます（写真を送るときに便利です）。このリンクを知っている人は事務所の画面に入れるので、他の人には送らないでください。有効期間は30日です。'),

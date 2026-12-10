@@ -13,14 +13,14 @@ process.env.STRIPE_SECRET_KEY = 'sk_test_dummy';
 process.env.LICENSE_SECRET = 'テスト用の十分に長い署名鍵-0123456789';
 
 const lib = await import('../api/_lib.js');
-const { createOffice, officeAccessAllowed } = await import('../api/_office-core.js');
+const { createOffice, officeAccessAllowed, safeReturnUrl } = await import('../api/_office-core.js');
 const { memoryStore } = await import('../api/_office-store.js');
 const { formatVolume } = await import('../src/js/jas.js');
 const { CONSENT_VERSION: CONSENT } = await import('../src/js/office-rules.js');
 
 const EMAILS = { cus_A: 'owner-a@example.com', cus_B: 'owner-b@example.com', cus_C: 'owner-c@example.com' };
 
-function setupEnv({ active = new Set(['sub_A', 'sub_B']), limits } = {}) {
+function setupEnv({ active = new Set(['sub_A', 'sub_B']), limits, openPortal } = {}) {
   const clock = { t: Date.UTC(2026, 9, 5, 0, 0, 0) };     // 2026-10-05 09:00 JST
   const store = memoryStore(() => clock.t);
   const stripeDown = { v: false };
@@ -34,6 +34,7 @@ function setupEnv({ active = new Set(['sub_A', 'sub_B']), limits } = {}) {
       return active.has(id);
     },
     getCustomerEmail: async (p) => EMAILS[p.c] ?? null,
+    ...(openPortal ? { openPortal } : {}),
     limits: { verifyVolume: false, ...limits },        // 既存テストは材積に適当な整数を使うため、検算は専用のテストで確かめる
   });
   const call = async (body) => (await office.handle(body));
@@ -1227,4 +1228,46 @@ test('officeSubscriptionState：Stripeの契約から、有効か・終わった
   assert.equal(officeSubscriptionState({ status: 'active', cancel_at_period_end: true }).active, true);
   // 無料の試用期間中に解約した契約は、閲覧の猶予なし
   assert.deepEqual(officeSubscriptionState({ status: 'trialing', cancel_at_period_end: true, items: { data: [{ current_period_end: sec }] } }), { active: false, endedAt: null });
+});
+
+/* ---------------- 支払い・解約の画面（カスタマーポータル）2026-12-10 ---------------- */
+test('office.portal：事務所の主な契約で、支払い・解約の画面のURLを返す（戻り先は事務所の画面だけ）', async () => {
+  const calls = [];
+  const env = setupEnv({ openPortal: async (subId, returnUrl) => { calls.push({ subId, returnUrl }); return 'https://billing.stripe.com/p/session/test_1'; } });
+  const a = await companyWithOffice(env, codeA);
+  const r = await env.ok({ op: 'office.portal', token: a.token, returnUrl: 'https://log-ra.terra-tx-jp.com/office/#t=xyz' });
+  assert.equal(r.url, 'https://billing.stripe.com/p/session/test_1');
+  assert.deepEqual(calls[0], { subId: 'sub_A', returnUrl: 'https://log-ra.terra-tx-jp.com/office/' });
+  // 事務所以外への戻り先は付けない
+  await env.ok({ op: 'office.portal', token: a.token, returnUrl: 'https://evil.example.com/' });
+  assert.equal(calls[1].returnUrl, undefined);
+  // 札が無ければ開けない（運転手のライセンスコードだけでは開けない）
+  await env.err({ op: 'office.portal', code: codeA }, 'unauthorized', 401);
+});
+
+test('office.portal：契約が終わって30日以内も開ける（領収書のため）。30日を過ぎたら開けない', async () => {
+  const env = setupEnv({ openPortal: async () => 'https://billing.stripe.com/p/session/test_2' });
+  const a = await companyWithOffice(env, codeA);
+  env.ended.set('sub_A', env.clock.t - 29 * 86_400_000);  // 29日前に終わった（ログインの札は30日で切れるので、終わった日を前にずらす）
+  env.clock.t += 2 * 3600 * 1000;                       // 契約の確認の使い回し（1時間）を過ぎる
+  await env.ok({ op: 'office.portal', token: a.token });
+  env.clock.t += 86_400_000;
+  await env.err({ op: 'office.portal', token: a.token }, 'subscription_inactive', 402);
+});
+
+test('office.portal：Stripeに断られたら portal_unavailable（中身は画面に出さない）', async () => {
+  const env = setupEnv({ openPortal: async () => { throw new Error('No configuration provided'); } });
+  const a = await companyWithOffice(env, codeA);
+  const p = await env.err({ op: 'office.portal', token: a.token }, 'portal_unavailable', 503);
+  assert.equal(p.message, undefined);
+});
+
+test('safeReturnUrl：事務所の画面の住所だけ通す', () => {
+  assert.equal(safeReturnUrl('https://log-ra.terra-tx-jp.com/office/?x=1'), 'https://log-ra.terra-tx-jp.com/office/');
+  assert.equal(safeReturnUrl('http://localhost:8080/office/'), 'http://localhost:8080/office/');
+  assert.equal(safeReturnUrl('http://example.com/office/'), undefined);
+  assert.equal(safeReturnUrl('https://log-ra.terra-tx-jp.com/'), undefined);
+  assert.equal(safeReturnUrl('https://user:pw@log-ra.terra-tx-jp.com/office/'), undefined);
+  assert.equal(safeReturnUrl('javascript:alert(1)'), undefined);
+  assert.equal(safeReturnUrl(undefined), undefined);
 });
