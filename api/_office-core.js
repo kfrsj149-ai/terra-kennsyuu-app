@@ -33,7 +33,7 @@
  */
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { volumeNumerator } from '../src/js/jas.js';
-import { verifyToken, signPayload, verifyPayload, hmacHex, stripeGet, describeSubscription } from './_lib.js';
+import { verifyToken, signPayload, verifyPayload, hmacHex, stripeGet, stripePost, describeSubscription } from './_lib.js';
 import {
   ID_ALPHABET, isValidId, normalizeName, validateSiteName, findSiteByName, nameKey,
   parseM3, parseHm, SITE_NAME_MAX, CONSENT_VERSION,
@@ -193,7 +193,7 @@ export const isDateString = isRealDate;
  * @param {{maxTickets?:number, putsPerMinute?:number, scan?:number, verifyVolume?:boolean}} [deps.limits] 上限（テストで小さくするため差し替え可能）
  * @param {() => string|undefined} [deps.serviceKey] 別アプリのサーバーが使う鍵（既定は環境変数 PLATFORM_SERVICE_KEY。24文字未満なら無効）
  */
-export function createOffice({ store, now = () => Date.now(), isSubscriptionActive = defaultIsActive, getCustomerEmail = defaultCustomerEmail, limits = {}, serviceKey = () => process.env.PLATFORM_SERVICE_KEY }) {
+export function createOffice({ store, now = () => Date.now(), isSubscriptionActive = defaultIsActive, getCustomerEmail = defaultCustomerEmail, openPortal = defaultOpenPortal, limits = {}, serviceKey = () => process.env.PLATFORM_SERVICE_KEY }) {
   const LIM = { maxTickets: MAX_TICKETS_PER_COMPANY, putsPerMinute: MAX_PUTS_PER_MINUTE, scan: MAX_TICKETS_SCAN, verifyVolume: true, ...limits };
   /* ---------------- サブスクの確認（キャッシュつき） ---------------- */
   /**
@@ -519,6 +519,25 @@ export function createOffice({ store, now = () => Date.now(), isSubscriptionActi
   }
 
   /** 事務所コードを作り直す。古い札はすべて無効になる（紛失・退職時） */
+  /**
+   * 支払い・解約の画面（Stripeのカスタマーポータル）を開くURLを作る（2026-12-10）。
+   * 事務所の「主な契約」の顧客で開く。お金を払う人・解約する人は、たいてい事務所の人なので。
+   * 契約が終わって30日以内（閲覧だけの期間）も開ける（領収書・請求書を取り出せるように）。データは変えないので WRITE_OPS に入れない。
+   * 戻り先は、この事務所の画面だけ（他のサイトへ飛ばす道具にさせないため）。
+   */
+  async function portal(body) {
+    const { cid } = await officeCtx(body);
+    const primary = parseJson(await store.get(key(cid, 'primary')));
+    if (!primary?.s) throw fail('office_not_set_up');
+    let url;
+    try { url = await openPortal(primary.s, safeReturnUrl(body.returnUrl)); } catch (err) {
+      console.error('portal error', err?.message ?? err);
+      throw fail('portal_unavailable', {}, 503);
+    }
+    if (!url) throw fail('portal_unavailable', {}, 503);
+    return { url };
+  }
+
   async function resetCode(body) {
     const { cid } = await officeCtx(body);
     const old = parseJson(await store.get(key(cid, 'auth')));
@@ -1163,7 +1182,7 @@ export function createOffice({ store, now = () => Date.now(), isSubscriptionActi
   /* ---------------- 振り分け ---------------- */
   const OPS = {
     'entity.ensure': entityEnsure,
-    'office.setup': setup, 'office.recover': recover, 'office.status': status, 'office.consent': consent, 'office.login': login, 'office.link': link, 'office.resetCode': resetCode,
+    'office.setup': setup, 'office.recover': recover, 'office.status': status, 'office.consent': consent, 'office.login': login, 'office.link': link, 'office.resetCode': resetCode, 'office.portal': portal,
     'feed': feed, 'image.get': imageGet,
     'ticket.put': ticketPut, 'ticket.list': ticketList, 'ticket.setFactory': ticketSetFactory, 'ticket.delete': ticketDelete,
     'site.list': siteList, 'site.put': sitePut, 'site.unlinked': siteUnlinked,
@@ -1268,4 +1287,26 @@ async function defaultCustomerEmail(payload) {
   if (!payload.c) return null;
   const customer = await stripeGet(`/customers/${encodeURIComponent(payload.c)}`);
   return customer?.email ?? null;
+}
+
+/**
+ * 戻り先のURL。事務所の画面（/office/）の住所だけ通す。それ以外は付けない（Stripeの既定の戻り先になる）
+ *   ・https のもの（本番・Vercelの確認用）と、手元の確認用の http://localhost だけ
+ */
+export function safeReturnUrl(raw) {
+  let u;
+  try { u = new URL(String(raw ?? '')); } catch { return undefined; }
+  const local = u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1');
+  if (u.protocol !== 'https:' && !local) return undefined;
+  if (u.username || u.password || !u.pathname.startsWith('/office/')) return undefined;
+  return `${u.origin}/office/`;
+}
+
+/** Stripeのカスタマーポータルの一時URL（契約から顧客を引いて作る） */
+async function defaultOpenPortal(subId, returnUrl) {
+  const sub = await stripeGet(`/subscriptions/${encodeURIComponent(subId)}`);
+  const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id;
+  if (!customer) return null;
+  const session = await stripePost('/billing_portal/sessions', { customer, ...(returnUrl ? { return_url: returnUrl } : {}) });
+  return session?.url ?? null;
 }
