@@ -6,7 +6,7 @@ export const CONFIG = {
   appName: 'LOG-RA',
 
   /** Service Worker のキャッシュ世代。アプリを更新したら必ず上げる */
-  cacheVersion: 'terra-kennsyuu-v38',
+  cacheVersion: 'terra-kennsyuu-v39',
 
   /** お問い合わせ・要望の宛先（法務ページにも載っている公開の窓口） */
   supportEmail: 'support@terra-tx-jp.com',
@@ -53,7 +53,7 @@ export const CONFIG = {
     /** 先行価格（先着10社・初年度だけ、全台1台5,000円）の購入ページ。earlyUntil（日本時間）までの申込に使う。
      *  10社で止めるのは Stripe の購入リンクの「支払い回数の上限（10）」。10社に達したら、ここを空にして公開すると、通常価格のリンクに切り替わる。
      *  **このリンクは、全台5,000円の新しい価格のリンクに差し替えること（2026-12-11 の決定）** */
-    earlyCheckoutUrl: 'https://buy.stripe.com/bJe28r0eycgdgcn4Vb8IU01',
+    earlyCheckoutUrl: '',   // 2026-12-16 止めた（旧特典のリンクは1台目9,800円で、表示とずれるため）。全台5,000円の新しいリンクができたら入れる
     earlyUntil: '2026-12-31',
     /** 表示用の価格。特商法表記・Stripeの価格と必ず一致させる（すべて税込） */
     priceLabel: '1台目 年額 9,800円／2台目から 1台ごとに 年額 7,500円（税込）',
