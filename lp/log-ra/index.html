@@ -17,25 +17,29 @@
 <meta property="og:image:alt" content="LOG-RA 丸太検収アプリ。径級をタップするだけ。">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f2a1e">
+<meta name="theme-color" content="#fccb00">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LOG-RA","alternateName":["ログラ","丸太検収アプリ"],"applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS（ブラウザ・ホーム画面に追加）","inLanguage":["ja","vi","tl","th","ms"],"description":"山と土場の丸太検収用のアプリ。径級ごとの本数と小計材積をその場で表示し、圏外でも動作する。","offers":{"@type":"Offer","price":"9800","priceCurrency":"JPY","description":"年額（税込）。1台目9,800円、2台目から1台ごとに7,500円。"},"publisher":{"@type":"Organization","name":"TERRA TX","url":"https://terra-tx-jp.com/"}}</script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   /*
-   * LOG-RA のテーマカラー
-   *   ベース  … TERRA TX 共通の深い森の緑（トップ・Logging Scorer と同じ）
-   *   木口    … 丸太の切り口の色（クリーム）。見出し・数字・価格に使う
-   *   検収朱  … 検収の印の朱。ボタンと強調に使う（Logging Scorer の橙・ライムとは別の色）
+   * LOG-RA のテーマカラー（2026-12-17 決定。terra-common decisions/2026-12-17-各アプリのテーマカラーを決定）
+   *   メイン（背景・面） … 黄色 #FCCB00（アプリの径級カードの黄色）
+   *   文字・線          … 深緑 #0F2A1E
+   *   差し色            … 検収朱 #D9402A（ボタン・強調）
    * 色を変えるときは、この :root だけを書き換える。
    */
   :root{
-    --bg:#0f2a1e; --bg2:#13402c; --panel:#194d35; --border:#2c6647;
-    --silver:#eef1ec; --silver-dim:#a9bdae;
-    --cream:#f1dfb0; --cream-dim:#cdbb8a;
+    --bg:#fccb00; --bg2:#ffd93d; --panel:#fff4c4; --border:rgba(15,42,30,.22);
+    --silver:#0f2a1e; --silver-dim:#3b4f43;
+    --cream:#0f2a1e; --cream-dim:#0f2a1e;
     --seal:#d9402a; --seal-ink:#ffffff;
-    --font: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    --deep:#0f2a1e; --on-deep:#fccb00; --on-deep-dim:#e9e2c4;
+    --font: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
   }
   *{box-sizing:border-box;}
   [hidden]{display:none !important;}
@@ -52,7 +56,7 @@
     background:linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
     padding:20px 20px 48px; border-bottom:1px solid var(--border);
   }
-  .rings{position:absolute; right:-90px; top:-70px; width:340px; height:340px; opacity:.16; pointer-events:none;}
+  .rings{position:absolute; right:-90px; top:-70px; width:340px; height:340px; opacity:.12; pointer-events:none;}
   .hero > *:not(.rings){position:relative;}
   .logo{display:inline-flex; align-items:center; gap:12px; font-size:34px; font-weight:900; letter-spacing:.03em; margin:8px 0 10px; color:var(--cream);}
   .logo .ra{color:var(--seal);}
@@ -73,7 +77,7 @@
     display:inline-block; background:var(--seal); color:var(--seal-ink); font-weight:900; font-size:16px;
     text-decoration:none; padding:14px 34px; border-radius:10px; min-height:48px;
   }
-  .cta.is-disabled{background:transparent; color:var(--silver-dim); border:2px dashed var(--border); cursor:default;}
+  .cta.is-disabled{background:var(--deep); color:var(--on-deep); border:0; cursor:default; letter-spacing:.2em;}
   .cta.secondary{background:transparent; color:var(--cream); border:2px solid var(--cream-dim); font-weight:700; font-size:14px; padding:11px 24px; margin-top:12px;}
   .cta.ghost{background:transparent; color:var(--silver-dim); border:1px solid var(--border); font-weight:600; font-size:13px; padding:10px 22px; margin-top:12px;}
 
@@ -90,11 +94,18 @@
   /* スクリーンショット */
   .shots{display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding:0 0 10px; margin:0 -4px;}
   .shots figure{flex:0 0 72%; max-width:260px; scroll-snap-align:center; margin:0 4px;}
-  .shots img{width:100%; border-radius:16px; border:1px solid var(--border); display:block; aspect-ratio:390/844; object-fit:cover; background:var(--panel);}
+  .shots img{width:100%; height:auto; border-radius:16px; border:1px solid var(--border); display:block; aspect-ratio:390/844; object-fit:cover; background:var(--panel);}
   .shots figcaption{font-size:12.5px; color:var(--silver-dim); text-align:center; margin-top:8px; line-height:1.55;}
+  .sample{font-size:11.5px; text-align:center; margin:4px 0 0; color:var(--on-deep-dim);}
   .hint{font-size:11.5px; color:var(--silver-dim); text-align:center; margin:-8px 0 12px;}
-  @media (min-width:900px){ .hint{display:none;} .shots{justify-content:center; flex-wrap:wrap; overflow:visible;} .shots figure{flex:0 0 146px;} }
+  @media (min-width:900px){ .hint{display:none;} .shots{justify-content:center; flex-wrap:wrap; overflow:visible;} .shots figure{flex:0 0 190px;} }
   figure{margin:0 0 24px;}
+  .band{background:var(--deep); color:var(--on-deep-dim);}
+  .band .wrap{max-width:1100px;}
+  .band h2{color:var(--on-deep-dim);} .band h2 em{color:var(--on-deep);}
+  .band .shots img{border-color:rgba(252,203,0,.35);} .band .shots figcaption, .band .hint{color:var(--on-deep-dim);}
+  .shots figcaption b{display:block; color:var(--on-deep); font-size:13.5px; margin-bottom:2px;}
+  footer{background:var(--deep);} footer, footer a{color:var(--on-deep-dim) !important;}
 
   /* 使い方 */
   .steps{counter-reset:s; display:flex; flex-direction:column; gap:12px;}
@@ -148,7 +159,7 @@
 <div class="hero">
   <div class="wrap topbar"><a class="back" href="../">← TERRA TX home</a></div>
   <!-- 年輪（丸太の切り口）の飾り -->
-  <svg class="rings" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#f1dfb0" stroke-width="2">
+  <svg class="rings" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#0f2a1e" stroke-width="2">
     <circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="64"/>
     <circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="10"/>
   </svg>
@@ -168,35 +179,66 @@
     <div class="cards">
       <div class="card hl"><b>AndroidでもiPhoneでも、同じように使える</b><span>ブラウザで開いて、ホーム画面に追加するだけ。アプリストアの手続きは要りません。計測・保存・出力は、機種が変わっても同じ使い方です。</span></div>
       <div class="card hl"><b>工場へ、デジタルの伝票を、その場で渡せる</b><span>出力した伝票は、CSVにして、LINE・メールなどで、すぐ送れます。紙しか受け付けない工場には、手書き伝票と同じ形で見せて、書き写してもらえます。</span></div>
-      <div class="card hl"><b>径級ごとの本数と小計材積が、その場で見える</b><span>径級のカードに「本数」と「小計材積」を並べて表示。合計も、タップするたびに更新されます。</span></div>
+      <div class="card hl"><b>径級ごとの本数と小計材積が、その場で見える</b><span>径級のカードに本数、画面の上に合計本数と合計材積。タップするたびに更新されます。出力の前に、径級ごとの単材積・本数・小計材積を一覧で確かめられます。</span></div>
       <div class="card hl"><b>圏外でも止まらない</b><span>山の中でも、機内モードでも、そのまま起動して計測できます。入力は、押した瞬間に端末へ保存。通信が戻ってからの作業は要りません。</span></div>
       <div class="card hl"><b>取り消しても、履歴に残る</b><span>「直前取消」は、履歴から消さずに、取り消し線で残します。何を取り消したか、あとから分かります。</span></div>
       <div class="card hl"><b>必要なものだけを、大きく</b><span>計測画面には、樹種・長さ・径級・本数・材積だけ。車番や現場は、画面に出さず、裏で記録します。炎天下・手袋・騒音の中でも押せる大きさです。</span></div>
     </div>
   </section>
 
+</div>
+<div class="band">
+<div class="wrap">
   <section>
     <h2>SCREENSHOTS<em>これが実際の画面です</em></h2>
     <p class="hint">← 横にスワイプ →</p>
     <div class="shots">
       <figure>
-        <img src="shots/ja/app-setup.jpg" alt="検収の準備画面。樹種・規格長さ・径級の範囲を選ぶ" loading="lazy">
-        <figcaption>① 準備：樹種・長さ・径級の範囲を選ぶ。前回の設定が入ります</figcaption>
+        <img src="shots/ja/app-measure.jpg" alt="計測画面。径級カードに本数が並ぶ" width="390" height="844" loading="lazy">
+        <figcaption><b>径級カードをタップで＋1</b>押した瞬間に光って、震えて、鳴ります。長押しで−1。上に合計本数と合計材積</figcaption>
       </figure>
       <figure>
-        <img src="shots/ja/app-measure.jpg" alt="計測画面。径級のカードをタップして本数を数える" loading="lazy">
-        <figcaption>② 計測：径級カードをタップで＋1。長押しで−1。取り消しは取り消し線で残ります</figcaption>
+        <img src="shots/ja/app-setup.jpg" alt="検収の準備画面" width="390" height="844" loading="lazy">
+        <figcaption><b>準備は、選ぶだけ</b>樹種・長さはボタンで。径級の範囲は▲▼。2回目からは前回の設定が入っています</figcaption>
       </figure>
       <figure>
-        <img src="shots/ja/app-output.jpg" alt="出力内容の確認。径級ごとの単材積・本数・小計材積" loading="lazy">
-        <figcaption>③ 出力：径級ごとの単材積・本数・小計を確認して、LINE・メール・CSVで送る</figcaption>
+        <img src="shots/ja/app-start.jpg" alt="開始の確認。車番と現場を大きく表示" width="390" height="844" loading="lazy">
+        <figcaption><b>始める前に、もう一度確認</b>樹種の切り替え忘れと、前回の車番のまま始める見落としを防ぎます</figcaption>
       </figure>
       <figure>
-        <img src="shots/ja/app-paper.jpg" alt="紙伝票の形で見る。手書き伝票と同じ用紙に数字が入る" loading="lazy">
-        <figcaption>紙しか受け付けない工場へ：手書き伝票と同じ用紙の形で見て、書き写せます</figcaption>
+        <img src="shots/ja/app-output.jpg" alt="出力内容の確認。径級ごとの単材積・本数・小計材積" width="390" height="844" loading="lazy">
+        <figcaption><b>径級ごとの小計材積がその場で</b>単材積・本数・小計を確かめて「はい」。LINE・メール・CSVで送れます</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-paper.jpg" alt="紙伝票の形で見る" width="390" height="844" loading="lazy">
+        <figcaption><b>紙しか受け付けない工場へ</b>積んだ数字を、手書き伝票と同じ用紙の形で表示。そのまま書き写せます</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-history.jpg" alt="伝票履歴の一覧" width="390" height="844" loading="lazy">
+        <figcaption><b>伝票は全件、端末に残る</b>あとから見直して、再出力・端末に保存・紙伝票の形で見る</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-lots.jpg" alt="1台に複数の材を積んだ計測画面" width="390" height="844" loading="lazy">
+        <figcaption><b>1台に、スギとヒノキを積んでも</b>材ごとにタブで切り替え。伝票は1枚、合計は便ぜんたいで出ます</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-fleet.jpg" alt="車番の登録。使用中と休み" width="390" height="844" loading="lazy">
+        <figcaption><b>予備車は「休み」に</b>車番は何台でも登録できます。数えるのは「使用中」の車だけ</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-slip.jpg" alt="手書き伝票の印刷画面" width="390" height="844" loading="lazy">
+        <figcaption><b>手書き伝票も、端末から印刷</b>荷主・車番・長さ・径級を選ぶと、単材積入りのA4用紙ができます。圏外でも動きます</figcaption>
+      </figure>
+      <figure>
+        <img src="shots/ja/app-vi.jpg" alt="ベトナム語で表示した計測画面" width="390" height="844" loading="lazy">
+        <figcaption><b>5つの言語で使える</b>日本語・ベトナム語・タガログ語・タイ語・マレー語。CSVの見出しも切り替わります</figcaption>
       </figure>
     </div>
+    <p class="sample">画面の会社名・車番・現場名は、見本のデータです</p>
   </section>
+</div>
+</div>
+<div class="wrap">
 
   <section>
     <h2>HOW IT WORKS<em>使い方は、4つだけ</em></h2>
