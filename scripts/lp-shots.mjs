@@ -1,8 +1,9 @@
-// LP の画面の写真を撮る（見本データ）。使い方：npm run dev を動かしたまま、node scripts/lp-shots.cjs
+// LP の画面の写真を撮る（見本データ）。使い方：npm run fonts のあと、npm run dev を動かしたまま、node scripts/lp-shots.mjs
 // 先に日本語フォント（Noto Sans JP）を入れる（terra-common rules/日本語フォントのルール）。出力は /tmp/lpshots/*.png
 // Playwright が要る（このリポジトリの依存には入れていない）
-const {chromium}=require('playwright');
-const OUT='/tmp/lpshots/';
+import { chromium } from './ja-fonts/playwright.mjs';
+const OUT=process.env.OUT||'/tmp/lpshots/';
+import { mkdirSync } from 'node:fs'; mkdirSync(OUT,{recursive:true});
 (async()=>{
 const b=await chromium.launch();
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'ja-JP',hasTouch:true,isMobile:true,acceptDownloads:true});
@@ -96,11 +97,20 @@ await tap('#lot-ok');
 for(const d of [16,18,20,18,22,16,18]){await p.locator(`.dia-card[data-d="${d}"]`).click();await p.waitForTimeout(80);}
 await p.waitForTimeout(1200);
 await shot('lots');
-// ベトナム語
+// ベトナム語（データにかなを入れない。かながあると、lang=vi のページでは見張りが止める）
 await tap('#menu-btn-2');
+await p.evaluate(()=>{const c=document.querySelector('#lots-enabled');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}));});
 await p.selectOption('#sel-language','vi');
-await p.evaluate(()=>document.querySelector('#drawer-close').click()); await p.waitForTimeout(400);
-await p.evaluate(()=>document.documentElement.lang);
+await p.evaluate(()=>document.querySelector('#go-home').click()); await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('#home-yes')?.click()); await p.waitForTimeout(600);
+await p.evaluate(()=>document.querySelector('#drawer-close').click()); await p.waitForTimeout(300);
+await p.fill('#in-species','Sugi');
+for(const s of ['#in-truck','#in-site','#in-destination','#in-own']) await p.selectOption(s,{index:1}).catch(()=>{});
+await tap('#start-btn'); await tap('#start-yes');
+for(const d of [18,20,22,20,24,22,26,20,22,18,24,20,22,16]){await p.locator(`.dia-card[data-d="${d}"]`).click();await p.waitForTimeout(80);}
+await p.waitForTimeout(1200);
+// 画面の外に隠れているメニュー（車番に「あ」などのかなが入る）は、写らないので閉じたまま非表示にする
+await p.addStyleTag({content:'#drawer,#drawer-scrim{display:none!important}'});
 await shot('vi');
 await p.selectOption('#sel-language','ja').catch(()=>{});
 await b.close();})();
