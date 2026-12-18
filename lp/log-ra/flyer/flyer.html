@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LOG-RA チラシ（A4）</title>
+<style>
+  /* LOG-RA のテーマカラー（2026-12-17 決定）：黄色 #FCCB00・深緑 #0F2A1E・検収朱 #D9402A */
+  @page{size:A4; margin:0;}
+  :root{--y:#fccb00; --g:#0f2a1e; --r:#d9402a; --pale:#fff4c4;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;} html{width:210mm; height:297mm; overflow:hidden;}
+  body{width:210mm; height:297mm; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif; color:var(--g); background:var(--y); -webkit-print-color-adjust:exact; print-color-adjust:exact; position:relative; overflow:hidden;}
+  .top{padding:11mm 14mm 0;}
+  .logo{display:flex; align-items:center; gap:4mm; font-size:30pt; font-weight:900; letter-spacing:.02em; line-height:1;}
+  .logo .ra{color:var(--r);} .st{width:13mm;height:13mm;border:1.6mm solid var(--r);color:var(--r);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17pt;transform:rotate(-10deg);}
+  .kind{font-size:10.5pt; font-weight:700; margin:3mm 0 0;}
+  h1{font-size:23pt; line-height:1.3; margin:4mm 0 2mm; font-weight:900;}
+  .lead{font-size:10pt; line-height:1.6; margin:0; font-weight:500;}
+  .shots{display:flex; gap:4mm; padding:5mm 14mm 0; justify-content:space-between;}
+  .shot{width:56mm; text-align:center;}
+  .shot img{width:37mm; margin:0 auto; border:1mm solid var(--g); border-radius:4mm; display:block; background:#fff;}
+  .shot b{display:block; font-size:10pt; margin-top:2mm; line-height:1.35;}
+  .shot span{display:block; font-size:8pt; line-height:1.4; margin-top:1mm;}
+  .feat{margin:4mm 14mm 0; background:var(--pale); border-radius:4mm; padding:4mm 6mm; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 6mm;}
+  .feat div{font-size:8.6pt; line-height:1.5; padding-left:4.5mm; position:relative;}
+  .feat div::before{content:""; position:absolute; left:0; top:1.6mm; width:2.4mm; height:2.4mm; background:var(--r); border-radius:50%;}
+  .feat b{font-size:9.6pt; display:block;}
+  .bottom{position:absolute; left:0; right:0; bottom:0; height:62mm; background:var(--g); color:#fff; padding:7mm 14mm; display:flex; gap:8mm; align-items:center;}
+  .price{flex:1;}
+  .price .n{font-size:10pt; color:#e9e2c4;}
+  .price .big{font-size:22pt; font-weight:900; color:var(--y); line-height:1.25;}
+  .price .big small{font-size:10pt; font-weight:700; color:#fff;}
+  .price .early{margin-top:2.5mm; display:inline-block; background:var(--r); color:#fff; font-weight:900; font-size:11pt; padding:1.6mm 4mm; border-radius:2mm;}
+  .price p{font-size:7.6pt; color:#e9e2c4; margin:2mm 0 0; line-height:1.5;}
+  .qr{width:44mm; text-align:center;}
+  .qr img{width:44mm; height:44mm; display:block; border-radius:2mm;}
+  .qr b{display:block; font-size:9pt; color:var(--y); margin-top:1.5mm;}
+  .qr span{display:block; font-size:7.4pt; color:#e9e2c4;}
+  .rings{position:absolute; right:-28mm; top:-28mm; width:95mm; height:95mm; opacity:.12;}
+  .foot{position:absolute; left:14mm; right:14mm; bottom:65mm; font-size:7.4pt; line-height:1.4;}
+</style>
+</head>
+<body>
+<svg class="rings" viewBox="0 0 200 200" fill="none" stroke="#0f2a1e" stroke-width="2.4" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="10"/></svg>
+<div class="top">
+  <div class="logo"><span class="st">検</span><span>LOG<span class="ra">-RA</span></span></div>
+  <p class="kind">丸太検収アプリ（ログラ）</p>
+  <h1>山と土場の丸太検収を、<br>圏外でも、手袋のままで。</h1>
+  <p class="lead">径級をタップするだけ。径級ごとの本数と小計材積が、その場で分かります。<br>AndroidでもiPhoneでも、ブラウザで動きます。アプリストアは要りません。</p>
+</div>
+<div class="shots">
+  <div class="shot"><img src="app-measure.jpg" alt=""><b>タップで＋1</b><span>押すと光って震えて鳴る。<br>上に合計本数と合計材積</span></div>
+  <div class="shot"><img src="app-output.jpg" alt=""><b>小計材積がその場で</b><span>径級ごとの単材積・本数・小計。<br>LINE・メール・CSVで送れる</span></div>
+  <div class="shot"><img src="app-paper.jpg" alt=""><b>紙の工場へも</b><span>手書き伝票と同じ形で見て、<br>そのまま書き写せる</span></div>
+</div>
+<div class="feat">
+  <div><b>圏外でも止まらない</b>山の中でも起動して計測。押した瞬間に端末へ保存</div>
+  <div><b>JAS（末口二乗法）で正確に</b>公的な丸太材積表の全1,578セルと照合して一致</div>
+  <div><b>取り消しも履歴に残る</b>「直前取消」は消さずに取り消し線で残す</div>
+  <div><b>1台に複数の材を積んでも1枚の伝票</b>スギとヒノキを積んでもタブで切り替え</div>
+  <div><b>予備車は「休み」に</b>車番は何台でも登録。数えるのは使用中の車だけ</div>
+  <div><b>5つの言語</b>日本語・ベトナム語・タガログ語・タイ語・マレー語</div>
+</div>
+<div class="foot">画面の会社名・車番・現場名は見本のデータです。材積は素材の日本農林規格（末口二乗法）の式による計算です。取引上の数量の取り決めは、お取引先との契約によります。</div>
+<div class="bottom">
+  <div class="price">
+    <div class="n">料金（台数に応じた年額・税込）</div>
+    <div class="big">通常 年額9,800円〜<small>（1台目。2台目から1台7,500円）</small></div>
+    <div class="early">先行価格：先着10社は、全台1台5,000円（初年度）</div>
+    <p>先行価格は2026年12月31日までのお申し込みのうち先着10社。2年目からは通常価格。<br>合計は150,000円で頭打ち。台数はトラック・トラクタの「頭」の数で、予備車（休み）は数えません。<br>お申し込みは近日公開です。くわしくは右のQRから。お問い合わせ：support@terra-tx-jp.com</p>
+  </div>
+  <div class="qr"><img src="qr-lp.png" alt="terra-tx-jp.com/log-ra/ のQRコード"><b>くわしくはこちら</b><span>terra-tx-jp.com/log-ra/</span></div>
+</div>
+</body>
+</html>

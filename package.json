@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "test": "node --test tests/*.test.js",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "fonts": "bash scripts/ja-fonts/setup-ja-fonts.sh && node scripts/ja-fonts/ja-font-guard.mjs check",
+    "flyer": "node scripts/make-flyer.mjs"
   },
   "engines": {
     "node": ">=20"
