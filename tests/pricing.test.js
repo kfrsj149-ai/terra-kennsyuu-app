@@ -41,7 +41,7 @@ test('特典のリンクが無い設定なら、いつでも通常のリンク',
 test('アプリ内の価格表示は、特商法の金額と一致している（1台目9,800円・2台目から7,500円／先行価格は先着10社・1台目から5,000円・すべて税込）', () => {
   const law = readFileSync(new URL('../legal/tokushoho/index.html', import.meta.url), 'utf8');
   for (const amount of ['9,800円', '7,500円', '5,000円', '150,000円']) assert.ok(law.includes(amount), amount);
-  assert.match(priceLabel(at('2027-02-01T00:00:00Z'), EC), /9,800円.*7,500円.*税込/);
+  assert.match(priceLabel(startOfNextJst, EC), /9,800円.*7,500円.*税込/);
   assert.match(priceLabel(at('2026-11-12T00:00:00Z'), EC), /先着10社.*5,000円.*1台目から.*初年度のみ.*税込/);
   assert.doesNotMatch(priceLabel(at('2026-11-12T00:00:00Z'), EC), /9,800円/);   // 先行価格は1台目も5,000円（2026-12-11 決定）
   for (const rel of ['../legal/tokushoho/index.html', '../legal/terms/index.html', '../lp/log-ra/index.html']) {
@@ -49,12 +49,12 @@ test('アプリ内の価格表示は、特商法の金額と一致している�
     assert.ok(html.includes('先着10社'), `${rel} に「先着10社」がありません`);
     assert.ok(/1台目から1台ごとに(年額)?5,000円/.test(html.replace(/<[^>]+>|\s/g, '')), `${rel} に「1台目から1台ごとに5,000円」がありません`);
   }
-  assert.notEqual(priceLabel(at('2026-11-12T00:00:00Z'), EC), priceLabel(at('2027-02-01T00:00:00Z'), EC));
+  assert.notEqual(priceLabel(at('2026-11-12T00:00:00Z'), EC), priceLabel(startOfNextJst, EC));
 });
 
 test('通常価格のリンクが未設定なら、その期間の購入リンクは空になる（アプリは購入ボタンを隠して「準備中」と出す）', () => {
   const cfg = { ...CONFIG.stripe, checkoutUrl: '' };
-  assert.equal(checkoutUrl(at('2027-02-01T00:00:00Z'), cfg), '');
+  assert.equal(checkoutUrl(startOfNextJst, cfg), '');
   assert.equal(checkoutUrl(at('2026-11-12T00:00:00Z'), cfg), cfg.earlyCheckoutUrl);   // 特典の期間は、特典のリンクのまま
 });
 
