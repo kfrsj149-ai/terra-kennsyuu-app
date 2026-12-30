@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './icons.css';
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -51,8 +52,12 @@ h1, h2, h3 { margin: 0; }
   border-radius: var(--r-sm);
 }
 .bar-btn:active { background: rgba(255,255,255,.2); }
-#net-badge { font-size: 1.1rem; }
-#net-badge[data-online='false'] { filter: grayscale(1); opacity: .8; }
+/* 炎天下でも線が飛ばないよう、現場アプリでは少し太くする */
+.ic { stroke-width: 2.5; }
+.picker-btn .ic, .slip-picker-btn .ic { width: 32px; height: 32px; vertical-align: middle; }
+.chip button .ic { width: 20px; height: 20px; }
+#net-badge { font-size: 1.3rem; }
+#net-badge[data-online='false'] { opacity: .85; }
 
 /*
  * 計測中はアプリバーとバナーを隠し、その約100pxを径級ボタンに回す。
@@ -196,8 +201,8 @@ main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   color: var(--c-brand);
 }
 .meta-btn:active { background: var(--c-neutral); }
-#meta-net { flex: 0 0 auto; font-size: 1rem; }
-#meta-net[data-online='false'] { filter: grayscale(1); opacity: .8; }
+#meta-net { flex: 0 0 auto; font-size: 1.1rem; color: var(--c-brand); }
+#meta-net[data-online='false'] { color: var(--c-text-weak); }
 #totals { flex: 0 0 auto; display: flex; gap: var(--gap); margin: 3px 0 4px; }
 /*
  * ラベルと数字を同じ行に並べる。2段組みにすると合計だけで56px使い、
@@ -371,7 +376,7 @@ main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 body[data-side='right'] #action-bar { flex-direction: row-reverse; }
 /* 音声入力は圏外では使えない補助機能。一等地は取消とデータ出力に譲る */
 /* #action-bar > .btn の flex:1 に負けないよう、同じ強さで指定する */
-#action-bar > #voice-btn { flex: 0 0 56px; font-size: 1.3rem; }
+#action-bar > #voice-btn { flex: 0 0 56px; align-items: center; font-size: 1.7rem; }
 #voice-btn[disabled] { opacity: .35; }
 #voice-btn.is-listening { animation: pulse .9s infinite alternate; }
 @keyframes pulse { from { filter: brightness(1); } to { filter: brightness(1.5); } }
@@ -504,6 +509,8 @@ dialog::backdrop { background: rgba(0,0,0,.55); }
 
 .ticket { border: 1px solid var(--c-border); border-radius: var(--r-md); padding: 10px; margin-bottom: 8px; }
 .ticket .head { display: flex; justify-content: space-between; font-weight: 800; }
+.sync-mark { font-size: 1.35rem; line-height: 1; color: var(--c-text-weak); }
+.sync-mark[data-sync='synced'] { color: var(--c-primary); }
 .ticket .sub { font-size: .85rem; color: var(--c-text-weak); }
 
 /* ---------------- トースト ---------------- */
@@ -720,14 +727,24 @@ details.more > summary { min-height: 52px; display: flex; align-items: center; f
 .out-actions .btn, .ticket .actions .btn { flex: 1; margin-top: 0; }
 
 /* ---------------- 迷わない（足りない項目の目印・メニューの検索） ---------------- */
-/* 色だけに頼らない：赤い枠＋⚠＋言葉（トースト） */
+/* 色だけに頼らない：赤い枠＋注意の三角＋言葉（トースト） */
 .field.is-needed > label { color: var(--c-danger); }
-.field.is-needed > label::before { content: '⚠ '; }
+.field.is-needed > label::before,
+.menu-section.is-needed > h3::before {
+  content: '';
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: .3em;
+  vertical-align: -.2em;
+  background: currentColor;
+  -webkit-mask: var(--ic-alert) center / contain no-repeat;
+  mask: var(--ic-alert) center / contain no-repeat;
+}
 .field.is-needed input,
 .field.is-needed select,
 .field.is-needed .picker { outline: 3px solid var(--c-danger); outline-offset: 1px; border-radius: var(--r-md); }
 .menu-section.is-needed > h3 { color: var(--c-danger); }
-.menu-section.is-needed > h3::before { content: '⚠ '; }
 .menu-section.is-needed .inline-add input { outline: 3px solid var(--c-danger); outline-offset: 1px; }
 .menu-search { margin-bottom: 12px; }
 .menu-search input {

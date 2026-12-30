@@ -7,6 +7,7 @@
  */
 import { formatVolume, formatLength, toHundredths } from '../src/js/jas.js';
 import { csvCell } from '../src/js/office-rules.js';
+import { icon } from '../src/js/icons.js';
 
 const STORE_KEY = 'terra-ops-token';
 const state = { token: '', tab: 'companies', cid: null };
@@ -85,7 +86,7 @@ async function renderCompanies() {
       h('thead', {}, h('tr', {}, ['事業体ID', '設定した日', '便に入っている会社名', '最新の便', '同意'].map((x) => h('th', {}, x)), h('th', { class: 'num' }, '便数'), h('th', {}))),
       h('tbody', {}, companies.map((c) => h('tr', {},
         h('td', {}, spaced(c.id)), h('td', {}, fmtAt(c.createdAt)), h('td', {}, c.latestOwnCompany || '—'), h('td', {}, c.latestDate || '—'),
-        h('td', {}, c.consentOk ? h('span', { class: 'ok' }, '✓ 同意済み') : h('span', { class: 'ng' }, `要再同意（${c.consentVersion ?? '未'}）`)),
+        h('td', {}, c.consentOk ? h('span', { class: 'ok' }, icon('check'), '同意済み') : h('span', { class: 'ng' }, `要再同意（${c.consentVersion ?? '未'}）`)),
         h('td', { class: 'num' }, c.tickets.toLocaleString()),
         h('td', {}, h('button', { type: 'button', class: 'btn sm', onclick: () => { state.cid = c.id; guard(() => renderTickets()); } }, '便を見る'))))))) : h('div', { class: 'empty' }, 'まだ会社がありません。'));
 }
@@ -98,7 +99,7 @@ async function renderTickets(offset = 0) {
   setView('companies',
     h('h2', {}, `便の生データ　事業体 ${spaced(state.cid)}`),
     h('div', { class: 'toolbar' },
-      h('button', { type: 'button', class: 'btn', onclick: () => { state.cid = null; guard(renderCompanies); } }, '← 会社一覧'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { state.cid = null; guard(renderCompanies); } }, icon('arrow-left'), '会社一覧'),
       h('label', {}, '期間（から）', fromIn), h('label', {}, '（まで）', toIn),
       h('button', { type: 'button', class: 'btn', onclick: () => guard(() => renderTickets(0)) }, '表示する')),
     r.tickets.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'wide' },
@@ -109,8 +110,8 @@ async function renderTickets(offset = 0) {
         h('td', {}, t.note || ''), h('td', { class: 'num' }, t.totalCount), h('td', { class: 'num' }, formatVolume(BigInt(t.totalVolNum))),
         h('td', { class: 'num' }, t.factoryNum != null ? formatVolume(BigInt(t.factoryNum)) : '')))))) : h('div', { class: 'empty' }, '便がありません。'),
     h('div', { class: 'row', style: 'margin-top:12px' },
-      offset > 0 ? h('button', { type: 'button', class: 'btn', onclick: () => guard(() => renderTickets(Math.max(0, offset - 100))) }, '← 前の100件') : null,
-      r.hasMore ? h('button', { type: 'button', class: 'btn', onclick: () => guard(() => renderTickets(offset + 100)) }, '次の100件 →') : null));
+      offset > 0 ? h('button', { type: 'button', class: 'btn', onclick: () => guard(() => renderTickets(Math.max(0, offset - 100))) }, icon('arrow-left'), '前の100件') : null,
+      r.hasMore ? h('button', { type: 'button', class: 'btn', onclick: () => guard(() => renderTickets(offset + 100)) }, '次の100件', icon('arrow-right', 'is-end')) : null));
 }
 
 /* ---------------- 匿名化エクスポート ---------------- */
@@ -130,7 +131,7 @@ function renderExport() {
       h('div', { class: 'card' },
         h('p', {}, `${r.meta.rows.toLocaleString()} 行（期間 ${r.meta.from}〜${r.meta.to}／含めた会社 ${r.meta.companiesIncluded} 社／同意が現行版でないため除外 ${r.meta.companiesExcludedNoConsent} 社／出さなかった組み合わせ ${r.meta.suppressedGroups}）`),
         r.meta.frozen ? h('p', { class: 'hint' }, '同じ条件の書き出しは、前回作った結果を（凍結したまま）表示しています。期間をずらした書き出しの差から個別の便が推測されるのを防ぐためです。') : null,
-        r.meta.freezeSkipped ? h('p', { class: 'error' }, '⚠ 大きすぎて凍結できませんでした。同じ条件でも、次回は結果が変わることがあります。') : null,
+        r.meta.freezeSkipped ? h('p', { class: 'error' }, icon('triangle-alert'), '大きすぎて凍結できませんでした。同じ条件でも、次回は結果が変わることがあります。') : null,
         h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn primary', disabled: !r.rows.length, onclick: () => {
           const head = keys.join(',');
           download(`terra-anonymized-${r.meta.mode}-${new Date(r.meta.generatedAt).toISOString().slice(0, 10)}.csv`,

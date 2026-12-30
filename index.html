@@ -21,9 +21,9 @@
 <body data-side="left">
 
 <header id="app-bar">
-  <button class="bar-btn" id="menu-btn" data-i18n-aria="menu.title" aria-label="設定">☰</button>
+  <button class="bar-btn" id="menu-btn" data-i18n-aria="menu.title" aria-label="設定" data-icon="menu"></button>
   <h1 data-i18n="app.name">LOG-RA</h1>
-  <span id="net-badge" data-online="true" title="通信状態">📶</span>
+  <span id="net-badge" data-online="true" title="通信状態" data-icon="signal"></span>
 </header>
 
 <div id="sub-banner" class="banner"></div>
@@ -64,17 +64,17 @@
           <div class="picker-group">
             <span data-i18n="setup.rangeMin">最小</span>
             <div class="picker-row">
-              <button type="button" class="picker-btn" data-dia="min" data-dir="-1">▼</button>
+              <button type="button" class="picker-btn" data-dia="min" data-dir="-1" data-icon="chevron-down"></button>
               <div class="picker-value" id="val-min">14</div>
-              <button type="button" class="picker-btn" data-dia="min" data-dir="1">▲</button>
+              <button type="button" class="picker-btn" data-dia="min" data-dir="1" data-icon="chevron-up"></button>
             </div>
           </div>
           <div class="picker-group">
             <span data-i18n="setup.rangeMax">最大</span>
             <div class="picker-row">
-              <button type="button" class="picker-btn" data-dia="max" data-dir="-1">▼</button>
+              <button type="button" class="picker-btn" data-dia="max" data-dir="-1" data-icon="chevron-down"></button>
               <div class="picker-value" id="val-max">30</div>
-              <button type="button" class="picker-btn" data-dia="max" data-dir="1">▲</button>
+              <button type="button" class="picker-btn" data-dia="max" data-dir="1" data-icon="chevron-up"></button>
             </div>
           </div>
         </div>
@@ -122,11 +122,11 @@
     <div id="dashboard">
       <!-- 計測中はアプリバーを隠して画面を稼ぐので、その分の操作をここに持たせる -->
       <div id="meta-line">
-        <button type="button" class="meta-btn" id="menu-btn-2" data-i18n-aria="menu.title" aria-label="設定">☰</button>
+        <button type="button" class="meta-btn" id="menu-btn-2" data-i18n-aria="menu.title" aria-label="設定" data-icon="menu"></button>
         <span id="meta-text"></span>
         <!-- 便（複数の材）：材ごとのタブ。メニューでオンにしたときだけ出て、樹種の表示と入れ替わる（行を増やさない） -->
         <div id="lot-tabs" hidden></div>
-        <span id="meta-net" data-online="true">📶</span>
+        <span id="meta-net" data-online="true" data-icon="signal"></span>
       </div>
       <!-- 合計はラベルと数字を同じ行に置く。2段にすると、その分だけ径級ボタンが小さくなる -->
       <div id="totals">
@@ -151,7 +151,7 @@
       <button type="button" class="btn btn-danger" id="undo-btn">
         <span class="main" data-i18n="measure.undo">直前取消</span>
       </button>
-      <button type="button" class="btn" id="voice-btn" data-i18n-aria="measure.voice" aria-label="音声入力">🎤</button>
+      <button type="button" class="btn" id="voice-btn" data-i18n-aria="measure.voice" aria-label="音声入力" data-icon="mic"></button>
       <button type="button" class="btn btn-accent" id="export-btn">
         <span class="main" data-i18n="measure.export">データ出力</span>
       </button>
@@ -164,7 +164,7 @@
 <aside id="drawer" aria-hidden="true">
   <div class="drawer-head">
     <h2 data-i18n="menu.title">設定・事前登録</h2>
-    <button class="bar-btn" id="drawer-close" data-i18n-aria="common.close" aria-label="閉じる">✕</button>
+    <button class="bar-btn" id="drawer-close" data-i18n-aria="common.close" aria-label="閉じる" data-icon="x"></button>
   </div>
   <div class="drawer-body scroll">
     <!-- メニューが長いので、探したい項目の言葉（車番・言語など）で絞り込む -->
@@ -432,17 +432,17 @@
         <div class="picker-group">
           <span data-i18n="setup.rangeMin">最小</span>
           <div class="picker-row">
-            <button type="button" class="picker-btn lot-picker-btn" data-dia="min" data-dir="-1">▼</button>
+            <button type="button" class="picker-btn lot-picker-btn" data-dia="min" data-dir="-1" data-icon="chevron-down"></button>
             <div class="picker-value" id="lot-val-min">14</div>
-            <button type="button" class="picker-btn lot-picker-btn" data-dia="min" data-dir="1">▲</button>
+            <button type="button" class="picker-btn lot-picker-btn" data-dia="min" data-dir="1" data-icon="chevron-up"></button>
           </div>
         </div>
         <div class="picker-group">
           <span data-i18n="setup.rangeMax">最大</span>
           <div class="picker-row">
-            <button type="button" class="picker-btn lot-picker-btn" data-dia="max" data-dir="-1">▼</button>
+            <button type="button" class="picker-btn lot-picker-btn" data-dia="max" data-dir="-1" data-icon="chevron-down"></button>
             <div class="picker-value" id="lot-val-max">30</div>
-            <button type="button" class="picker-btn lot-picker-btn" data-dia="max" data-dir="1">▲</button>
+            <button type="button" class="picker-btn lot-picker-btn" data-dia="max" data-dir="1" data-icon="chevron-up"></button>
           </div>
         </div>
       </div>
@@ -525,17 +525,17 @@
         <div class="picker-group">
           <span data-i18n="setup.rangeMin">最小</span>
           <div class="picker-row">
-            <button type="button" class="slip-picker-btn" data-sdia="min" data-dir="-1">▼</button>
+            <button type="button" class="slip-picker-btn" data-sdia="min" data-dir="-1" data-icon="chevron-down"></button>
             <div class="picker-value" id="slip-val-min">14</div>
-            <button type="button" class="slip-picker-btn" data-sdia="min" data-dir="1">▲</button>
+            <button type="button" class="slip-picker-btn" data-sdia="min" data-dir="1" data-icon="chevron-up"></button>
           </div>
         </div>
         <div class="picker-group">
           <span data-i18n="setup.rangeMax">最大</span>
           <div class="picker-row">
-            <button type="button" class="slip-picker-btn" data-sdia="max" data-dir="-1">▼</button>
+            <button type="button" class="slip-picker-btn" data-sdia="max" data-dir="-1" data-icon="chevron-down"></button>
             <div class="picker-value" id="slip-val-max">40</div>
-            <button type="button" class="slip-picker-btn" data-sdia="max" data-dir="1">▲</button>
+            <button type="button" class="slip-picker-btn" data-sdia="max" data-dir="1" data-icon="chevron-up"></button>
           </div>
         </div>
       </div>

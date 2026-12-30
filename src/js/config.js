@@ -6,7 +6,7 @@ export const CONFIG = {
   appName: 'LOG-RA',
 
   /** Service Worker のキャッシュ世代。アプリを更新したら必ず上げる */
-  cacheVersion: 'terra-kennsyuu-v40',
+  cacheVersion: 'terra-kennsyuu-v41',
 
   /** お問い合わせ・要望の宛先（法務ページにも載っている公開の窓口） */
   supportEmail: 'support@terra-tx-jp.com',
