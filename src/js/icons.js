@@ -7,7 +7,8 @@
  *   描き方：24×24 のマス、線の太さ 2、線の端と角は丸、塗りなし。斜線で「使えない」を表すときは、
  *   Lucide の mic-off などと同じく (2,2)→(22,22) の斜線を引き、線が重なる所は少し空ける。
  *
- * 増やすときは、まず https://lucide.dev で探し、無ければ ORIGINAL に描く。絵文字は使わない（端末ごとに絵が変わるため。tests/icons.test.js が止める）。
+ * 増やすときは、まず共通フォルダ（Google ドライブの「TERRA_自作アイコン（全アプリ）」）を見る。無ければ https://lucide.dev で探し、
+ * それも無ければ ORIGINAL に描いて、共通フォルダにも入れる（terra-common の rules/アイコンの決まり.md）。絵文字は使わない（端末ごとに絵が変わるため。tests/icons.test.js が止める）。
  * ホーム画面のアイコンとロゴは、ここの対象ではない（terra-common の rules/ロゴの決まり.md）。
  */
 export const LUCIDE = {
