@@ -28,6 +28,9 @@ import { specsFor, specSetup, specStillMatches } from './specs.js';
 import { activeOf, isResting, planActivate, registerAsResting } from './fleet.js';
 import { LAST_SETUP_KEY, lastSetupOf, restorableLastSetup } from './lastsetup.js';
 import { nameKey, resolveSiteId, noticesFor, quotasFor, blocksUnloading, CONSENT_VERSION } from './office-rules.js';
+import { icon, setIcon, fillIcons } from './icons.js';
+
+fillIcons();   // HTML の data-icon の所に線画アイコンを入れる（通信や保存の読み込みを待たずに、いちばん先に出す）
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -227,7 +230,7 @@ async function renderLists() {
       }
       const del = document.createElement('button');
       del.type = 'button';
-      del.textContent = '×';
+      del.appendChild(icon('x'));
       del.setAttribute('aria-label', t('common.delete'));
       del.addEventListener('click', async () => {
         await db.removeOption(item.id);
@@ -424,7 +427,8 @@ async function renderPresets() {
     chip.textContent = `${p.name}（${p.species} ${formatLength(toHundredths(p.lengthM))}m ${p.minD}-${p.maxD}cm）`;
     const del = document.createElement('button');
     del.type = 'button';
-    del.textContent = '×';
+    del.appendChild(icon('x'));
+    del.setAttribute('aria-label', t('common.delete'));
     del.addEventListener('click', async () => {
       await db.removePreset(p.id);
       await renderPresets();
@@ -1011,7 +1015,7 @@ function renderLotTabs() {
   const add = document.createElement('button');
   add.type = 'button';
   add.className = 'lot-add';
-  add.textContent = '＋';
+  add.appendChild(icon('plus'));
   add.setAttribute('aria-label', t('lots.addAria'));
   add.addEventListener('click', () => openLotDialog('add'));
   bar.appendChild(add);
@@ -1117,6 +1121,7 @@ function updateVoiceButton() {
   const btn = $('#voice-btn');
   const available = isVoiceAvailable();
   btn.disabled = !available;
+  setIcon(btn, available ? 'mic' : 'mic-off');
   btn.title = available ? t('measure.voice') : t('measure.voiceOffline');
   if (!available && state.voice?.wantListening) state.voice.stop();
 }
@@ -1342,12 +1347,14 @@ async function openHistory() {
     const { totalCount, totalVolume } = aggregateTicket(ticket);
     const el = document.createElement('div');
     el.className = 'ticket';
-    const icon = ticket.syncState === 'synced' ? '✅' : '☁️';
     const syncLabel = ticket.syncState === 'synced' ? t('history.synced') : t('history.pending');
     el.innerHTML = `
-      <div class="head"><span>${esc(ticket.dateStr)} No.${esc(ticket.ticketNo)}</span><span>${icon}</span></div>
+      <div class="head"><span>${esc(ticket.dateStr)} No.${esc(ticket.ticketNo)}</span><span class="sync-mark"></span></div>
       ${ticket.lots.map((lot) => `<div class="sub">${esc(lot.species)} / ${formatLength(toHundredths(lot.lengthM))}m / ${lot.minD}-${lot.maxD}cm${ticket.lots.length > 1 && lot.site ? ` / ${esc(lot.site)}` : ''}</div>`).join('')}
       <div class="sub">${totalCount} ${t('measure.unitCount')} / ${formatVolume(totalVolume)} m³ · ${syncLabel}</div>`;
+    const mark = el.querySelector('.sync-mark');
+    mark.dataset.sync = ticket.syncState === 'synced' ? 'synced' : 'pending';
+    setIcon(mark, ticket.syncState === 'synced' ? 'cloud-check' : 'cloud-upload');
     // 再出力（共有画面）／端末に保存／紙伝票の形で見る
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -2069,6 +2076,7 @@ function wireEvents() {
     const online = String(navigator.onLine);
     $('#net-badge').dataset.online = online;
     $('#meta-net').dataset.online = online;   // 計測中はアプリバーを隠しているため
+    for (const el of [$('#net-badge'), $('#meta-net')]) setIcon(el, navigator.onLine ? 'signal' : 'signal-off');
     updateVoiceButton();
   };
   window.addEventListener('online', () => {

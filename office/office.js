@@ -11,6 +11,7 @@ import { formatVolume, formatLength, toHundredths } from '../src/js/jas.js';
 import {
   windowStatus, noticeState, blocksUnloading, findSiteByName, nameKey, normalizeName, parseM3, dateKey, csvCell, CONSENT_VERSION,
 } from '../src/js/office-rules.js';
+import { icon, fillIcons } from '../src/js/icons.js';
 
 const STORE_KEY = 'terra-office';
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
@@ -33,6 +34,7 @@ const state = {
  * 小物
  * ================================================================== */
 const $ = (sel) => document.querySelector(sel);
+fillIcons();
 
 /** 要素を作る。on* はイベント、class/dataset/value は専用処理、それ以外は属性 */
 function h(tag, attrs = {}, ...kids) {
@@ -521,11 +523,11 @@ function quotaCard(q) {
       h('i', { class: 'estimated', style: `width:${Math.min(pct(estimated), 100 - pct(confirmed))}%` })),
     h('div', { class: 'muted' },
       `枠 ${q.amount} m³　／　確定 ${formatVolume(confirmed)}（工場の値・${u.confirmedTickets}便）＋ 見込み ${formatVolume(estimated)}（現場の値・${u.estimatedTickets}便）`),
-    u.truncated ? h('div', { class: 'error' }, '⚠ 便が多すぎて、一部が集計に含まれていません。期間を短く区切ってください。') : null,
-    q.status === 'active' ? h('div', { class: `window ${win.open ? 'open' : 'shut'}` }, win.open ? '● ' : '○ ', winText) : null,
+    u.truncated ? h('div', { class: 'error' }, icon('triangle-alert'), '便が多すぎて、一部が集計に含まれていません。期間を短く区切ってください。') : null,
+    q.status === 'active' ? h('div', { class: `window ${win.open ? 'open' : 'shut'}` }, icon(win.open ? 'circle-check' : 'circle-x'), winText) : null,
     q.note ? h('p', {}, q.note) : null,
     h('div', { class: 'card-actions' },
-      q.imageId ? h('button', { type: 'button', class: 'btn sm', onclick: () => viewImage(q.imageId) }, '📎 FAXの写真') : null,
+      q.imageId ? h('button', { type: 'button', class: 'btn sm', onclick: () => viewImage(q.imageId) }, icon('paperclip'), 'FAXの写真') : null,
       h('button', { type: 'button', class: 'btn sm', onclick: () => quotaDialog(q) }, '修正'),
       h('button', { type: 'button', class: 'btn sm', onclick: () => guard(async () => {
         await api('quota.put', { quota: { ...q, status: q.status === 'active' ? 'archived' : 'active' } });
@@ -544,7 +546,7 @@ async function renderQuotas(force = false) {
   setView('quotas', 
     h('h2', {}, '納入枠'),
     h('div', { class: 'toolbar' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => quotaDialog() }, '＋ 枠を追加'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => quotaDialog() }, icon('plus'), '枠を追加'),
       h('span', { class: 'hint' }, '組合や工場からFAXで届く「納入可能枠」を入れます。現場の運転手の画面にも、残りと荷下ろしできる時間が出ます。')),
     active.length ? h('div', { class: 'cards' }, active.map(quotaCard)) : h('div', { class: 'empty' }, '登録された枠はありません。'),
     archived.length ? [h('h3', {}, '完了した枠'), h('div', { class: 'cards' }, archived.map(quotaCard))] : null);
@@ -626,7 +628,7 @@ function noticeCard(n) {
     h('div', { class: 'body' }, n.body),
     h('div', { class: 'muted' }, periodText(n)),
     h('div', { class: 'card-actions' },
-      n.imageId ? h('button', { type: 'button', class: 'btn sm', onclick: () => viewImage(n.imageId) }, '📎 写真') : null,
+      n.imageId ? h('button', { type: 'button', class: 'btn sm', onclick: () => viewImage(n.imageId) }, icon('paperclip'), '写真') : null,
       h('button', { type: 'button', class: 'btn sm', onclick: () => noticeDialog(n) }, '修正'),
       st !== 'expired' ? h('button', { type: 'button', class: 'btn sm', onclick: () => guard(async () => {
         await api('notice.put', { notice: { ...n, to: localNow() } });
@@ -645,7 +647,7 @@ async function renderNotices(force = false) {
   setView('notices', 
     h('h2', {}, 'お知らせ'),
     h('div', { class: 'toolbar' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => noticeDialog() }, '＋ お知らせを出す'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => noticeDialog() }, icon('plus'), 'お知らせを出す'),
       h('span', { class: 'hint' }, '「明日は納入できません」「工事のため第1土場に入れません」など。現場の画面の一番上に赤い帯で出ます。期限が来ると自動で消えます。')),
     groups.active.length ? h('div', { class: 'cards' }, groups.active.map(noticeCard)) : h('div', { class: 'empty' }, '掲示中のお知らせはありません。'),
     groups.upcoming.length ? [h('h3', {}, '予告（まだ始まっていません）'), h('div', { class: 'cards' }, groups.upcoming.map(noticeCard))] : null,
@@ -664,7 +666,7 @@ function noticeDialog(existing) {
     to: h('input', { type: 'datetime-local', value: n.to.length === 10 ? `${n.to}T23:59` : n.to }),
   };
   const warn = h('p', { class: 'hint' });
-  const updWarn = () => { warn.textContent = f.to.value ? '' : '⚠ 終了日時が空だと、手で消すまで出続けます。'; };
+  const updWarn = () => { warn.replaceChildren(...(f.to.value ? [] : [icon('triangle-alert'), '終了日時が空だと、手で消すまで出続けます。'])); };
   f.to.addEventListener('input', updWarn); updWarn();
   const pic = imagePicker(n.imageId);
 
@@ -752,7 +754,7 @@ async function renderSites(force = false) {
   setView('sites', 
     h('h2', {}, '現場の台帳'),
     h('div', { class: 'toolbar' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => siteDialog() }, '＋ 現場を追加'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => siteDialog() }, icon('plus'), '現場を追加'),
       h('span', { class: 'hint' }, 'ここに登録した現場が、現場アプリの選択肢になります。名前を直しても、過去の記録は同じ現場として集計されます。')),
     unlinked,
     open.length ? table(open) : h('div', { class: 'empty' }, '現場が登録されていません。'),
@@ -889,7 +891,7 @@ async function renderMasters(force = false) {
     return h('section', { style: 'margin-bottom:28px' },
       h('h3', {}, `${MASTER_LABEL[kind]}（${open.length}件）`),
       h('div', { class: 'toolbar' },
-        h('button', { type: 'button', class: 'btn primary', onclick: () => masterDialog(kind) }, `＋ ${MASTER_LABEL[kind]}を追加`),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => masterDialog(kind) }, icon('plus'), `${MASTER_LABEL[kind]}を追加`),
         h('span', { class: 'hint' }, MASTER_HINT[kind])),
       open.length ? table(open) : h('div', { class: 'empty' }, `${MASTER_LABEL[kind]}はまだ登録されていません。`),
       closed.length ? h('details', {}, h('summary', {}, `使わなくなったもの（${closed.length}件）`), table(closed)) : null);
@@ -954,7 +956,7 @@ async function renderSpecs(force = false) {
     h('h2', {}, `規格（${open.length}件）`),
     h('p', { class: 'hint' }, '納入先ごとの規格（製品名）です。現場アプリの準備画面で、その納入先を選ぶと、ここの規格がボタンで出ます。選ぶと、樹種・長さ・太さの範囲が自動で入ります。ここに登録しなくても、今までどおり、手で入力して使えます。'),
     h('div', { class: 'toolbar' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => specDialog() }, '＋ 規格を追加'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => specDialog() }, icon('plus'), '規格を追加'),
       h('span', { class: 'hint' }, '「備考」は事務所だけに表示します。現場の端末に届くのは、名前・納入先・樹種・長さ・太さ・等級（用途）です。')),
     open.length ? table(open) : h('div', { class: 'empty' }, '規格はまだ登録されていません。'),
     closed.length ? h('details', {}, h('summary', {}, `使わなくなったもの（${closed.length}件）`), table(closed)) : null);
@@ -1038,7 +1040,7 @@ async function renderInbox(force = false) {
     h('h2', {}, '受信箱'),
     h('div', { class: 'toolbar' },
       file,
-      h('button', { type: 'button', class: 'btn primary', onclick: () => file.click() }, '📷 写真を送る'),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => file.click() }, icon('camera'), '写真を送る'),
       h('span', { class: 'hint' }, 'スマホでこの画面を開いて、FAXや精算書を撮って送ると、PCのこの画面に届きます。枠やお知らせに添付できます。')),
     state.inbox.length ? h('div', { class: 'thumbs' }, state.inbox.map(thumb)) : h('div', { class: 'empty' }, '写真はありません。'));
 }

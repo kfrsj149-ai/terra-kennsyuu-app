@@ -1,0 +1,7 @@
+/* 線画アイコン（src/js/icons.js）の見た目。大きさは文字の大きさ、色は文字の色にそろう */
+.ic { display: inline-block; vertical-align: -.15em; flex: none; pointer-events: none; }
+
+/* CSS の ::before で出す注意の三角（Lucide の triangle-alert） */
+:root {
+  --ic-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}

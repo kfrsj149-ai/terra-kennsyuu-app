@@ -45,7 +45,7 @@ async function toCacheable(response) {
     headers: response.headers,
   });
 }
-const VERSION = 'terra-kennsyuu-v40';
+const VERSION = 'terra-kennsyuu-v41';
 const CACHE = `${VERSION}`;
 
 const SHELL = [
@@ -60,6 +60,7 @@ const SHELL = [
   './legal/refund/index.html',
   './src/css/app.css',
   './src/css/tokens.css',
+  './src/css/icons.css',
   './src/css/slip.css',
   './src/js/app.js',
   './src/js/config.js',
@@ -79,6 +80,10 @@ const SHELL = [
   './src/js/pricing.js',
   './src/js/office-rules.js',
   './src/js/feedback.js',
+  './src/js/icons.js',
+  './src/js/speak.js',
+  './src/js/mailto.js',
+  './src/js/office-sync.js',
   './src/js/voice.js',
   './src/js/subscription.js',
   './src/js/backup.js',

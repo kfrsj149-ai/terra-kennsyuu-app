@@ -7,6 +7,7 @@ import { DICT } from './locales/voice-sample.js';
 import { detectLocale } from './i18n.js';
 import { createZip } from './zip.js';
 import { CONFIG } from './config.js';
+import { icon } from './icons.js';
 import {
   buildPrompts, promptText, buildManifest, clipFileName, VOICE_SAMPLE_CONSENT_VERSION,
 } from './voice-sample-core.js';
@@ -79,7 +80,7 @@ function renderRecordButtons() {
   const status = $('status');
   status.classList.toggle('is-rec', state.recording);
   status.classList.toggle('is-ok', !state.recording && Boolean(clip));
-  status.textContent = state.recording ? tr('recording') : clip ? `✓ ${tr('recorded')}` : '';
+  status.replaceChildren(...(state.recording ? [tr('recording')] : clip ? [icon('check'), ` ${tr('recorded')}`] : []));
 }
 
 function renderPrompt() {
