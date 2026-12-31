@@ -45,7 +45,7 @@ async function toCacheable(response) {
     headers: response.headers,
   });
 }
-const VERSION = 'terra-kennsyuu-v41';
+const VERSION = 'terra-kennsyuu-v42';
 const CACHE = `${VERSION}`;
 
 const SHELL = [
@@ -93,7 +93,8 @@ const SHELL = [
   './src/js/locales/tl.js',
   './src/js/locales/th.js',
   './src/js/locales/ms.js',
-  './icons/icon.svg',
+  './icons/favicon.png',
+  './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

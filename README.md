@@ -10,11 +10,11 @@
 ```bash
 npm run dev     # http://localhost:5173 が立ち上がります
 npm test        # JAS材積計算エンジンのテスト（12件）
-npm run icons   # アイコンPNGを作り直すとき
+python3 scripts/make-icons.py <元の絵.jpg>  # アイコンPNGを作り直すとき（元の絵はドライブのロゴまとめ。Pillow が要る）
 ```
 
 ビルド作業は **一切不要** です。素のHTML/CSS/JavaScript（ESモジュール）だけで動くので、
-`npm install` もいりません（開発サーバーとアイコン生成もNode標準機能のみで書いてあります）。
+`npm install` もいりません（開発サーバーもNode標準機能のみで書いてあります）。
 現場での起動速度を最優先した結果、この構成になっています。
 
 ## 2. 公開（Vercel）
