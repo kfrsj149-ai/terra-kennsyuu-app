@@ -11,7 +11,8 @@ const p=await ctx.newPage();
 p.on('dialog',d=>d.accept());
 p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('http://localhost:5173/',{waitUntil:'networkidle'});
-await p.addStyleTag({content:'#sub-banner{display:none!important}'});
+// 数字も日本語フォントでそろえる（この環境の system-ui は、数字だけ Inter になることがある）
+await p.addStyleTag({content:'#sub-banner{display:none!important} *{font-family:"Noto Sans JP",sans-serif!important}'});
 await p.evaluate(()=>{navigator.share=undefined;navigator.canShare=undefined;});
 await p.waitForTimeout(800);
 const shot=async n=>{await p.waitForTimeout(600);await p.screenshot({path:OUT+n+'.png'});console.log('shot',n);};

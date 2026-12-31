@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>LOG-RA SNSで共有したときの画像（1200×630）</title>
+<style>
+  /* scripts/make-flyer.mjs が、この1枚を ../og-image.jpg に書き出す。色は LOG-RA のテーマカラー（2026-12-17 決定） */
+  *{box-sizing:border-box; margin:0;}
+  body{width:1200px; height:630px; overflow:hidden; position:relative; background:#fccb00; color:#0f2a1e; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;}
+  .left{position:absolute; left:72px; top:72px;}
+  .logo{display:flex; align-items:center; gap:30px; font-size:100px; font-weight:900; line-height:1;}
+  .logo img{width:210px; height:210px; border-radius:44px; display:block;}
+  .logo .ra{color:#d9402a;}
+  h1{font-size:50px; line-height:1.35; font-weight:900; margin-top:36px;}
+  p{font-size:26px; font-weight:700; margin-top:22px;}
+  .rings{position:absolute; right:-150px; top:230px; width:480px; height:480px; opacity:.12;}
+  .phone{position:absolute; left:826px; top:50px; width:306px; border:8px solid #0f2a1e; border-radius:28px; overflow:hidden; box-shadow:0 12px 34px rgba(15,42,30,.3);}
+  .phone img{width:290px; display:block;}
+</style>
+</head>
+<body>
+<svg class="rings" viewBox="0 0 200 200" fill="none" stroke="#0f2a1e" stroke-width="2" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="49"/></svg>
+<div class="left">
+  <div class="logo"><img src="logo-icon.jpg" alt=""><span>LOG<span class="ra">-RA</span></span></div>
+  <h1>山と土場の丸太検収を、<br>圏外でも、手袋のままで。</h1>
+  <p>径級をタップするだけ。JAS準拠の丸太検収アプリ</p>
+</div>
+<div class="phone"><img src="app-measure.jpg" alt=""></div>
+</body>
+</html>

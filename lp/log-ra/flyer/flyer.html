@@ -10,10 +10,11 @@
   *{box-sizing:border-box;}
   html,body{margin:0;} html{width:210mm; height:297mm; overflow:hidden;}
   body{width:210mm; height:297mm; font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif; color:var(--g); background:var(--y); -webkit-print-color-adjust:exact; print-color-adjust:exact; position:relative; overflow:hidden;}
-  .top{padding:11mm 14mm 0;}
-  .logo{display:flex; align-items:center; gap:4mm; font-size:30pt; font-weight:900; letter-spacing:.02em; line-height:1;}
-  .logo .ra{color:var(--r);} .st{width:13mm;height:13mm;border:1.6mm solid var(--r);color:var(--r);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17pt;transform:rotate(-10deg);}
-  .kind{font-size:10.5pt; font-weight:700; margin:3mm 0 0;}
+  .top{padding:9mm 14mm 0;}
+  .logo{display:flex; align-items:center; gap:5mm; font-size:34pt; font-weight:900; letter-spacing:.02em; line-height:1;}
+  .logo .ra{color:var(--r);}
+  .logo img{width:27mm; height:27mm; border-radius:5.5mm; display:block;}
+  .kind{font-size:10.5pt; font-weight:700; letter-spacing:0; margin:3mm 0 0;}
   h1{font-size:23pt; line-height:1.3; margin:4mm 0 2mm; font-weight:900;}
   .lead{font-size:10pt; line-height:1.6; margin:0; font-weight:500;}
   .shots{display:flex; gap:4mm; padding:5mm 14mm 0; justify-content:space-between;}
@@ -43,8 +44,7 @@
 <body>
 <svg class="rings" viewBox="0 0 200 200" fill="none" stroke="#0f2a1e" stroke-width="2.4" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="35"/><circle cx="100" cy="100" r="22"/><circle cx="100" cy="100" r="10"/></svg>
 <div class="top">
-  <div class="logo"><span class="st">検</span><span>LOG<span class="ra">-RA</span></span></div>
-  <p class="kind">丸太検収アプリ（ログラ）</p>
+  <div class="logo"><img src="logo-icon.jpg" alt=""><div><span>LOG<span class="ra">-RA</span></span><p class="kind">丸太検収アプリ（ログラ）</p></div></div>
   <h1>山と土場の丸太検収を、<br>圏外でも、手袋のままで。</h1>
   <p class="lead">径級をタップするだけ。径級ごとの本数と小計材積が、その場で分かります。<br>AndroidでもiPhoneでも、ブラウザで動きます。アプリストアは要りません。</p>
 </div>
@@ -61,7 +61,7 @@
   <div><b>予備車は「休み」に</b>車番は何台でも登録。数えるのは使用中の車だけ</div>
   <div><b>5つの言語</b>日本語・ベトナム語・タガログ語・タイ語・マレー語</div>
 </div>
-<div class="foot">画面の会社名・車番・現場名は見本のデータです。材積は素材の日本農林規格（末口二乗法）の式による計算です。取引上の数量の取り決めは、お取引先との契約によります。</div>
+<div class="foot">画面の会社名・車番・現場名は見本のデータです。材積は素材の日本農林規格（末口二乗法）の式による計算です。<br>取引上の数量の取り決めは、お取引先との契約によります。</div>
 <div class="bottom">
   <div class="price">
     <div class="n">料金（台数に応じた年額・税込）</div>
